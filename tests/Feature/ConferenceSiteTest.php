@@ -2,7 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Mail\InquiryConfirmationMail;
+use App\Mail\RegistrationConfirmationMail;
+use App\Models\Registration;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class ConferenceSiteTest extends TestCase
@@ -53,14 +57,15 @@ class ConferenceSiteTest extends TestCase
             ->assertSee('Morning Session')
             ->assertSee('23rd edition');
 
-        $this->get('/agenda')
-            ->assertSee('EVENT')
-            ->assertSee('Morning Session')
-            ->assertSee('Evening Session');
+        $this->get('/awards')
+            ->assertSee('July 23, 2027')
+            ->assertSee('23rd Edition');
     }
 
     public function test_registration_persists_to_database(): void
     {
+        Mail::fake();
+
         $this->withSession(['register_captcha' => 9])
             ->post('/register', [
                 'full_name' => 'Test Delegate',
@@ -92,10 +97,35 @@ class ConferenceSiteTest extends TestCase
             'email' => 'delegate@example.com',
             'organization' => 'TechTV Test',
         ]);
+
+        Mail::assertSent(RegistrationConfirmationMail::class, function ($mail) {
+            return $mail->hasTo('delegate@example.com');
+        });
+
+        $reg = Registration::where('email', 'delegate@example.com')->first();
+        $this->get('/gate-pass/' . $reg->reference_code)
+            ->assertStatus(200)
+            ->assertSee('Test Delegate')
+            ->assertSee($reg->reference_code)
+            ->assertSee('<svg', false);
+
+        // Second registration within 30 seconds should be blocked by cooldown
+        $this->withSession(['register_captcha' => 5])
+            ->post('/register', [
+                'full_name' => 'Second Delegate',
+                'email' => 'second@example.com',
+                'phone' => '+2348000000009',
+                'organization' => 'TechTV Test 2',
+                'ticket_type' => 'delegate',
+                'captcha' => 5,
+            ])
+            ->assertSessionHasErrors('cooldown');
     }
 
     public function test_contact_inquiry_persists_to_database(): void
     {
+        Mail::fake();
+
         $response = $this->withSession(['contact_captcha' => 7])
             ->post('/contact', [
                 'name' => 'Test Partner',
@@ -113,5 +143,9 @@ class ConferenceSiteTest extends TestCase
             'email' => 'partner@example.com',
             'inquiry_type' => 'sponsorship',
         ]);
+
+        Mail::assertSent(InquiryConfirmationMail::class, function ($mail) {
+            return $mail->hasTo('partner@example.com');
+        });
     }
 }

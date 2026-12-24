@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\GalleryCategory;
 use App\Models\GalleryItem;
 use App\Models\SiteSetting;
 use App\Models\User;
@@ -69,12 +70,26 @@ class AdminAndSettingsSeeder extends Seeder
             );
         }
 
+        $defaultCategories = [
+            ['title' => 'TOTEXPO 2026', 'slug' => 'totexpo-2026', 'sort_order' => 1],
+            ['title' => 'TOTEXPO Award', 'slug' => 'totexpo-award', 'sort_order' => 2],
+            ['title' => 'Keynote', 'slug' => 'keynote', 'sort_order' => 3],
+            ['title' => 'Exhibition', 'slug' => 'exhibition', 'sort_order' => 4],
+            ['title' => 'Networking', 'slug' => 'networking', 'sort_order' => 5],
+        ];
+        foreach ($defaultCategories as $cat) {
+            GalleryCategory::updateOrCreate(['slug' => $cat['slug']], $cat);
+        }
+
         if (GalleryItem::count() === 0) {
-            $categories = ['Keynote', 'Exhibition', 'Awards Gala', 'Networking'];
+            $catMap = GalleryCategory::pluck('id', 'title');
+            $categories = ['TOTEXPO 2026', 'TOTEXPO Award', 'Keynote', 'Exhibition'];
             for ($i = 1; $i <= 12; $i++) {
+                $catTitle = $categories[($i - 1) % count($categories)];
                 GalleryItem::create([
+                    'gallery_category_id' => $catMap[$catTitle] ?? null,
                     'title' => 'Titans of Tech Conference & Expo Highlights #' . $i,
-                    'category' => $categories[($i - 1) % count($categories)],
+                    'category' => $catTitle,
                     'image_path' => sprintf('images/gallery/event-%02d.jpg', $i),
                     'sort_order' => $i,
                 ]);

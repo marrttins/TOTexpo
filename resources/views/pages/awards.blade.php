@@ -1,56 +1,78 @@
 @extends('layouts.app')
 
-@section('title', 'Titans of Tech Africa Awards 2026 | TOTEXPO')
+@section('title', 'Titans of Tech Africa Awards 2027 | TOTEXPO')
 
 @section('content')
     <section class="page-banner">
         <div class="container">
-            <span class="eyebrow">The Tech Industry Grammys</span>
-            <h1 class="section-title">Titans of Tech <span>Africa Awards 2026</span></h1>
+            <span class="eyebrow">23rd Edition &bull; The Tech Industry Grammys</span>
+            <h1 class="section-title">Titans of Tech Africa Awards (TOTA)</h1>
             <p class="section-desc" style="max-width:740px;">
-                Celebrating trailblazing organizations, telecom pioneers, and visionary leaders driving Africa's digital transformation.
+                23 Years of Celebrating Technology Excellence — honoring trailblazing pioneers, innovators, icons, and institutions shaping Africa's digital future.
             </p>
+            <div style="display:flex; flex-wrap:wrap; gap:14px; margin-top:22px; font-size:14px; color:#FACC15; font-weight:700;">
+                <span>Date: {{ $site['event_date'] ?? 'July 23, 2027' }}</span>
+                <span>&bull;</span>
+                <span>Evening Gala: 6:00 PM &ndash; 8:00 PM</span>
+                <span>&bull;</span>
+                <span>Venue: Grand Ballroom, {{ $site['event_venue'] ?? 'Oriental Hotel, Lekki, Lagos' }}</span>
+            </div>
         </div>
     </section>
 
+    <!-- UPCOMING 2027 EVENT INFORMATION -->
     <section class="section">
-        <div class="container grid-2" style="align-items:center; margin-bottom:64px;">
+        <div class="container grid-2" style="align-items:center; gap:36px; margin-bottom:56px;">
             @if(!empty($site['award_trophy_path']))
             <div>
-                <img src="{{ asset($site['award_trophy_path']) }}" alt="Titans of Tech Award Trophy" style="width:100%; border-radius:18px; border:2px solid var(--tot-yellow);">
+                <img src="{{ asset($site['award_trophy_path']) }}" alt="Titans of Tech Award Trophy" style="width:100%; border-radius:16px; border:1px solid var(--tot-border);">
             </div>
             @endif
             <div>
-                <span class="eyebrow">Evening Gala &bull; July 17, 2026</span>
-                <h2 class="section-title">Honoring Africa's <span>Digital Pioneers</span></h2>
-                <p style="color:var(--tot-muted); margin-bottom:16px;">
-                    Culminating the Titans of Tech Conference &amp; Expo, the <strong>TOT Africa Awards Gala</strong> recognizes institutions and individuals whose innovation, resilience, and leadership have transformed Nigeria's ICT and telecoms landscape.
+                <span class="eyebrow">Upcoming Event &bull; {{ $site['event_date'] ?? 'July 23, 2027' }}</span>
+                <h2 class="section-title">23rd Edition Awards &amp; Gala</h2>
+                <p style="color:var(--tot-muted); margin-bottom:14px; line-height:1.7;">
+                    Popularly regarded as Nigeria's <strong>Tech Industry Grammy</strong>, the <strong>Titans of Tech Africa Awards (TOTA)</strong> returns on <strong>{{ $site['event_date'] ?? 'July 23, 2027' }}</strong> (Evening Session: <strong>6:00 PM &ndash; 8:00 PM</strong>) at the <strong>Grand Ballroom, {{ $site['event_venue'] ?? 'Oriental Hotel, Lekki, Lagos' }}</strong> under the theme <strong>{{ $site['tagline'] ?? 'DIGITAL SOVEREIGNTY' }}</strong>.
                 </p>
-                <div class="card" style="padding:20px; border-color:rgba(239,215,125,0.4); margin-bottom:24px;">
-                    <div style="font-size:12px; color:var(--tot-orange); font-weight:700; text-transform:uppercase;">Lifetime Achievement Spotlight</div>
-                    <div style="font-size:18px; font-weight:700; margin:4px 0;">Prof. Adenike Osofisan</div>
+                <div class="card" style="padding:20px; margin-bottom:20px;">
+                    <div style="font-size:12px; color:var(--tot-orange); font-weight:800; text-transform:uppercase; margin-bottom:8px;">Upcoming Evening Programme</div>
+                    <ul style="list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; font-size:14px; color:var(--tot-text);">
+                        <li>&bull; Red carpet &amp; networking</li>
+                        <li>&bull; Awards presentation</li>
+                        <li>&bull; Corporate recognition</li>
+                        <li>&bull; Special industry honours</li>
+                        <li>&bull; Dinner &amp; entertainment</li>
+                        <li>&bull; Executive celebration</li>
+                    </ul>
+                </div>
+                <div class="card" style="padding:18px; margin-bottom:22px;">
+                    <div style="font-size:11px; color:var(--tot-orange); font-weight:800; text-transform:uppercase;">Lifetime Achievement Spotlight</div>
+                    <div style="font-size:17px; font-weight:700; color:var(--tot-blue); margin:4px 0;">Prof. Adenike Osofisan</div>
                     <div style="font-size:13px; color:var(--tot-muted);">Celebrated as Africa's First Lady of Computer Science for decades of academic and ecosystem leadership.</div>
                 </div>
                 <div style="display:flex; gap:12px; flex-wrap:wrap;">
                     <a href="{{ route('register', ['tier' => 'awards_gala']) }}" class="btn-primary">Reserve Gala Seat</a>
                     <a href="{{ route('contact', ['type' => 'awards']) }}" class="btn-outline">Submit a Nomination</a>
+                    <a href="{{ route('events.show', 'tot-africa-awards') }}" class="btn-outline">Full TOTA Details</a>
                 </div>
             </div>
         </div>
+    </section>
 
+    <section class="section section-alt">
         <div class="container">
             <div class="section-header center">
-                <span class="eyebrow">2026 Categories</span>
-                <h2 class="section-title">Award <span>Categories</span></h2>
+                <span class="eyebrow">2027 Categories</span>
+                <h2 class="section-title">Award Categories</h2>
             </div>
 
             <div class="grid-3">
                 @foreach($categories as $category)
                     <div class="card" style="padding:26px;">
-                        <span style="display:inline-block; background:rgba(247,145,0,0.14); color:var(--tot-gold); padding:4px 12px; border-radius:999px; font-size:11px; font-weight:700; margin-bottom:12px;">
+                        <span style="display:inline-block; background:#fff7ed; border:1px solid var(--tot-orange); color:var(--tot-orange); padding:4px 12px; border-radius:999px; font-size:11px; font-weight:700; margin-bottom:12px;">
                             {{ $category->sector }}
                         </span>
-                        <h3 style="margin:0 0 10px; font-size:19px;">{{ $category->name }}</h3>
+                        <h3 style="margin:0 0 10px; font-size:19px; color:var(--tot-blue);">{{ $category->name }}</h3>
                         <p style="color:var(--tot-muted); font-size:14px; margin:0 0 14px;">{{ $category->description }}</p>
                         @if($category->past_winner)
                             <div style="font-size:12px; color:var(--tot-orange); font-weight:600;">

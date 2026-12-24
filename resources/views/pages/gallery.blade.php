@@ -6,22 +6,27 @@
 <style>
     .gallery-item {
         cursor: pointer;
-        aspect-ratio: 4 / 3;
+        display: flex;
+        flex-direction: column;
     }
-    .gallery-item img {
+    .gallery-thumb {
+        aspect-ratio: 4 / 3;
+        overflow: hidden;
+    }
+    .gallery-thumb img {
         width: 100%;
         height: 100%;
         object-fit: cover;
         transition: transform 0.35s ease;
     }
-    .gallery-item:hover img {
+    .gallery-item:hover .gallery-thumb img {
         transform: scale(1.06);
     }
     .lightbox {
         display: none;
         position: fixed;
         inset: 0;
-        background: rgba(0, 0, 0, 0.92);
+        background: rgba(7, 25, 61, 0.92);
         z-index: 100;
         align-items: center;
         justify-content: center;
@@ -34,7 +39,7 @@
         max-width: 92vw;
         max-height: 85vh;
         border-radius: 12px;
-        border: 1px solid rgba(247, 145, 0, 0.4);
+        border: 2px solid #FACC15;
     }
 </style>
 @endpush
@@ -43,7 +48,7 @@
     <section class="page-banner">
         <div class="container">
             <span class="eyebrow">Visual Archive</span>
-            <h1 class="section-title">TOTEXPO <span>Event Gallery</span></h1>
+            <h1 class="section-title">TOTEXPO Event Gallery</h1>
             <p class="section-desc" style="max-width:720px;">
                 Memorable moments from keynote stages, interactive tech exhibitions, and the Titans of Tech Africa Awards.
             </p>
@@ -51,12 +56,36 @@
     </section>
 
     <section class="section">
-        <div class="container grid-3">
-            @foreach($photos as $photo)
-                <div class="card gallery-item" onclick="openLightbox('{{ asset($photo->image_path) }}')">
-                    <img src="{{ asset($photo->image_path) }}" alt="{{ $photo->title }}" loading="lazy">
-                </div>
-            @endforeach
+        <div class="container">
+            <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:32px;">
+                <a href="{{ route('gallery') }}" class="{{ $selectedCategory === 'all' ? 'btn-primary btn-sm' : 'btn-outline btn-sm' }}">
+                    All Photos
+                </a>
+                @foreach($categories as $cat)
+                    <a href="{{ route('gallery', ['category' => $cat->slug]) }}"
+                       class="{{ $selectedCategory === $cat->slug ? 'btn-primary btn-sm' : 'btn-outline btn-sm' }}">
+                        {{ $cat->title }}
+                    </a>
+                @endforeach
+            </div>
+
+            <div class="grid-3">
+                @forelse($photos as $photo)
+                    <div class="card gallery-item" onclick="openLightbox('{{ asset($photo->image_path) }}')">
+                        <div class="gallery-thumb">
+                            <img src="{{ asset($photo->image_path) }}" alt="{{ $photo->title }}" loading="lazy">
+                        </div>
+                        <div style="padding:14px 16px;">
+                            <span style="display:inline-block; background:#fff7ed; border:1px solid var(--tot-orange); color:var(--tot-orange); padding:2px 10px; border-radius:999px; font-size:11px; font-weight:700; margin-bottom:6px;">
+                                {{ $photo->galleryCategory?->title ?? $photo->category }}
+                            </span>
+                            <div style="font-size:14px; font-weight:700; color:var(--tot-blue);">{{ $photo->title }}</div>
+                        </div>
+                    </div>
+                @empty
+                    <p style="color:var(--tot-muted);">No photos found in this category yet.</p>
+                @endforelse
+            </div>
         </div>
     </section>
 

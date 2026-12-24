@@ -3,7 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Admin Panel') | TOTEXPO Admin</title>
+    <title>@yield('title', 'Admin Panel') | {{ $site['meta_title'] ?? 'TOTEXPO' }}</title>
+    <meta name="description" content="{{ $site['meta_description'] ?? '' }}">
+    <meta name="keywords" content="{{ $site['meta_keywords'] ?? '' }}">
+    @if(!empty($site['favicon_path']))
+        <link rel="icon" href="{{ asset($site['favicon_path']) }}">
+    @endif
+    <script>
+        (function(){
+            var t = localStorage.getItem('metis-theme') || 'light';
+            document.documentElement.setAttribute('data-bs-theme', t);
+        })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -12,6 +23,9 @@
     <style>
         /* Metis Refined Neutral (Zinc + Blue 600) Tokens */
         :root, [data-bs-theme="light"] {
+            --bs-body-bg: #fafafa;
+            --bs-body-color: #18181b;
+            --bs-border-color: #e4e4e7;
             --metis-bg: #fafafa;
             --metis-surface: #ffffff;
             --metis-subtle: #f4f4f5;
@@ -26,6 +40,11 @@
             --border: #e4e4e7;
         }
         [data-bs-theme="dark"] {
+            --bs-body-bg: #09090b;
+            --bs-body-color: #fafafa;
+            --bs-secondary-color: #a1a1aa;
+            --bs-border-color: #27272a;
+            --bs-tertiary-bg: #18181b;
             --metis-bg: #09090b;
             --metis-surface: #18181b;
             --metis-subtle: #27272a;
@@ -33,11 +52,12 @@
             --metis-text: #fafafa;
             --metis-muted: #a1a1aa;
             --metis-accent: #3b82f6;
-            --metis-accent-soft: rgba(59, 130, 246, 0.16);
+            --metis-accent-soft: rgba(59, 130, 246, 0.18);
             --orange: #3b82f6;
             --gold: #d4d4d8;
             --muted: #a1a1aa;
             --border: #27272a;
+            color-scheme: dark;
         }
 
         body.admin-layout {
@@ -168,6 +188,9 @@
         .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
         .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 
+        .admin-mobile-toggle { display: none; }
+        .sidebar-backdrop { display: none; }
+
         .btn {
             display: inline-flex;
             align-items: center;
@@ -236,13 +259,34 @@
             font-family: inherit;
             font-size: 14px;
         }
+        .form-control::placeholder {
+            color: var(--metis-muted);
+        }
         .form-control:focus {
             outline: none;
+            background: var(--metis-surface);
+            color: var(--metis-text);
             border-color: var(--metis-accent);
             box-shadow: 0 0 0 3px var(--metis-accent-soft);
         }
+        [data-bs-theme="dark"] select.form-control option {
+            background: #18181b;
+            color: #fafafa;
+        }
+        [data-bs-theme="dark"] .alert-success {
+            background: rgba(22, 163, 74, 0.16);
+            color: #86efac;
+        }
+        [data-bs-theme="dark"] .alert-error {
+            background: rgba(220, 38, 38, 0.18);
+            color: #fca5a5;
+        }
+        [data-bs-theme="dark"] .btn-danger {
+            color: #fca5a5;
+        }
 
         table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        .card { overflow-x: auto; }
         th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--metis-border); vertical-align: middle; }
         th { color: var(--metis-muted); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
 
@@ -275,46 +319,77 @@
             font-size: 14px;
         }
 
+        @media (max-width: 1100px) {
+            .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
         @media (max-width: 992px) {
-            .admin-wrapper { flex-direction: column; }
+            .admin-header { padding: 0 14px; }
+            .admin-mobile-toggle { display: inline-flex; }
             .admin-sidebar {
-                width: 100%;
-                border-right: none;
-                border-bottom: 1px solid var(--metis-border);
-                flex-direction: row;
-                flex-wrap: wrap;
+                position: fixed;
+                top: 62px;
+                left: 0;
+                bottom: 0;
+                z-index: 1040;
+                width: 260px;
+                transform: translateX(-100%);
+                transition: transform 0.25s ease;
+                overflow-y: auto;
+                box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
             }
-            .sidebar-label { display: none; }
+            .admin-sidebar.open {
+                transform: translateX(0);
+            }
+            .sidebar-backdrop.open {
+                display: block;
+                position: fixed;
+                inset: 62px 0 0 0;
+                background: rgba(9, 9, 11, 0.5);
+                z-index: 1035;
+            }
+            .admin-main { padding: 18px 14px; }
+        }
+
+        @media (max-width: 640px) {
             .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+            .hide-mobile { display: none; }
         }
     </style>
 </head>
 <body class="admin-layout">
     <header class="admin-header">
-        <a href="{{ route('admin.dashboard') }}" class="admin-brand">
-            @if(!empty($site['logo_path']))
-                <img src="{{ asset($site['logo_path']) }}" alt="TOTEXPO">
-            @else
-                <span class="badge bg-primary text-white">T</span>
-            @endif
-            <span>TOTEXPO <span style="font-weight:400; color:var(--metis-muted); font-size:13px;">Admin</span></span>
-        </a>
+        <div class="d-flex align-items-center gap-2">
+            <button type="button" class="btn btn-outline btn-sm admin-mobile-toggle" id="metisMobileToggle" aria-label="Toggle Menu">
+                <i class="bi bi-list fs-5"></i>
+            </button>
+            <a href="{{ route('admin.dashboard') }}" class="admin-brand" aria-label="Dashboard">
+                @if(!empty($site['logo_path']))
+                    <img src="{{ asset($site['logo_path']) }}" alt="Logo" style="height:34px; background:#ffffff; padding:2px 6px; border-radius:6px;">
+                @else
+                    <span class="badge bg-primary text-white">T</span>
+                @endif
+            </a>
+        </div>
 
         <div class="d-flex align-items-center gap-2">
             <button type="button" class="btn btn-outline btn-sm" id="metisThemeToggle" title="Toggle Dark/Light Mode">
                 <i class="bi bi-moon-stars" id="metisThemeIcon"></i>
             </button>
             <a href="{{ route('home') }}" target="_blank" class="btn btn-outline btn-sm">
-                <i class="bi bi-box-arrow-up-right"></i> View Site
+                <i class="bi bi-box-arrow-up-right"></i> <span class="hide-mobile">View Site</span>
             </a>
             <form method="POST" action="{{ route('admin.logout') }}" class="m-0">
                 @csrf
                 <button type="submit" class="btn btn-danger btn-sm">
-                    <i class="bi bi-box-arrow-right"></i> Logout
+                    <i class="bi bi-box-arrow-right"></i> <span class="hide-mobile">Logout</span>
                 </button>
             </form>
         </div>
     </header>
+
+    <div class="sidebar-backdrop" id="metisSidebarBackdrop"></div>
 
     <div class="admin-wrapper">
         <aside class="admin-sidebar" id="admin-sidebar">
@@ -324,6 +399,9 @@
             </a>
             <a href="{{ route('admin.settings.edit') }}" class="nav-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}">
                 <i class="bi bi-sliders"></i><span>Site Settings &amp; SEO</span>
+            </a>
+            <a href="{{ route('admin.profile.edit') }}" class="nav-link {{ request()->routeIs('admin.profile.*') ? 'active' : '' }}">
+                <i class="bi bi-person-gear"></i><span>My Profile</span>
             </a>
 
             <div class="sidebar-label">Conference</div>
@@ -346,12 +424,15 @@
                 <i class="bi bi-trophy"></i><span>TOT Awards</span>
             </a>
 
-            <div class="sidebar-label">Submissions</div>
+            <div class="sidebar-label">Submissions &amp; Comms</div>
             <a href="{{ route('admin.registrations.index') }}" class="nav-link {{ request()->routeIs('admin.registrations.*') ? 'active' : '' }}">
                 <i class="bi bi-person-check"></i><span>Registrations</span>
             </a>
             <a href="{{ route('admin.inquiries.index') }}" class="nav-link {{ request()->routeIs('admin.inquiries.*') ? 'active' : '' }}">
                 <i class="bi bi-envelope"></i><span>Support &amp; Inquiries</span>
+            </a>
+            <a href="{{ route('admin.broadcast.index') }}" class="nav-link {{ request()->routeIs('admin.broadcast.*') ? 'active' : '' }}">
+                <i class="bi bi-megaphone"></i><span>Broadcast Email</span>
             </a>
         </aside>
 
@@ -399,6 +480,19 @@
                     syncIcon(next);
                 });
             }
+
+            const mobileToggle = document.getElementById('metisMobileToggle');
+            const sidebar = document.getElementById('admin-sidebar');
+            const backdrop = document.getElementById('metisSidebarBackdrop');
+            function closeSidebar() {
+                sidebar?.classList.remove('open');
+                backdrop?.classList.remove('open');
+            }
+            mobileToggle?.addEventListener('click', function() {
+                sidebar?.classList.toggle('open');
+                backdrop?.classList.toggle('open');
+            });
+            backdrop?.addEventListener('click', closeSidebar);
         })();
     </script>
 </body>

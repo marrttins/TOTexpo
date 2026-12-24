@@ -42,6 +42,9 @@
                         <img src="{{ asset($speaker->image_path) }}" alt="" style="height:64px; border-radius:8px; display:block; margin-bottom:8px;">
                     @endif
                     <input class="form-control" type="file" name="image" accept=".jpg,.jpeg,.png,.webp">
+                    <div style="font-size:11px; color:var(--metis-muted); margin-top:6px;">
+                        Recommended size: <strong>800 &times; 840 px</strong> (4:4.2 portrait ratio, min 400 &times; 420 px, max 5 MB).
+                    </div>
                 </div>
                 <div class="form-group">
                     <label class="form-label">Sort Order</label>

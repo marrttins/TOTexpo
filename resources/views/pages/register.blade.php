@@ -76,10 +76,18 @@
                 <div class="card" style="padding:36px;">
                     @if(session('registration_success'))
                         @php($reg = session('registration_success'))
+                        @php($refCode = data_get($reg, 'reference_code'))
                         <div class="alert-success">
                             <h3 style="margin:0 0 8px; color:#065f46;">Registration Confirmed!</h3>
-                            <p style="margin:0 0 8px;">Thank you, <strong>{{ data_get($reg, 'full_name') }}</strong> ({{ data_get($reg, 'organization') }}).</p>
-                            <p style="margin:0;">Reference Code: <strong>{{ data_get($reg, 'reference_code') }}</strong> &bull; Category: <strong>{{ strtoupper(str_replace('_', ' ', (string) data_get($reg, 'ticket_type'))) }}</strong></p>
+                            <p style="margin:0 0 8px;">Thank you, <strong>{{ data_get($reg, 'full_name') }}</strong> ({{ data_get($reg, 'organization') }}). A confirmation email with your gate pass has been sent.</p>
+                            <p style="margin:0 0 14px;">Reference Code: <strong>{{ $refCode }}</strong> &bull; Category: <strong>{{ strtoupper(str_replace('_', ' ', (string) data_get($reg, 'ticket_type'))) }}</strong></p>
+                            @if($refCode)
+                                <div style="background:#ffffff; border:1px solid #a7f3d0; border-radius:10px; padding:14px; text-align:center; margin-bottom:12px;">
+                                    <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:#065f46; margin-bottom:8px;">Entrance Gate Pass Barcode</div>
+                                    <div style="display:inline-block;">{!! \App\Services\BarcodeGenerator::svg($refCode, 56) !!}</div>
+                                </div>
+                                <a href="{{ route('gate-pass.show', $refCode) }}" target="_blank" class="btn-primary btn-sm">Open Printable Gate Pass</a>
+                            @endif
                         </div>
                     @endif
 

@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\InquiryConfirmationMail;
+use App\Mail\RegistrationConfirmationMail;
 use App\Models\AwardCategory;
 use App\Models\ConferenceSession;
+use App\Models\GalleryCategory;
 use App\Models\GalleryItem;
 use App\Models\Inquiry;
 use App\Models\Registration;
@@ -11,13 +14,16 @@ use App\Models\Speaker;
 use App\Models\Sponsor;
 use App\Models\TotEvent;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
 class ConferenceController extends Controller
 {
     public function home()
     {
-        $featuredSpeakers = Speaker::where('is_featured', true)->orderBy('sort_order')->take(6)->get();
+        $featuredSpeakers = Speaker::orderBy('sort_order')->get();
         $sponsors = Sponsor::orderBy('sort_order')->get();
         $sessions = ConferenceSession::orderBy('sort_order')->take(4)->get();
         $awards = AwardCategory::orderBy('sort_order')->take(3)->get();
@@ -85,11 +91,25 @@ class ConferenceController extends Controller
         return view('pages.awards', compact('categories'));
     }
 
-    public function gallery()
+    public function gallery(Request $request)
     {
-        $photos = GalleryItem::orderBy('sort_order')->latest()->get();
+        $selectedCategory = $request->query('category', 'all');
+        $categories = GalleryCategory::orderBy('sort_order')->orderBy('id')->get();
 
-        return view('pages.gallery', compact('photos'));
+        $query = GalleryItem::with('galleryCategory')->orderBy('sort_order')->latest();
+        if ($selectedCategory !== 'all') {
+            $cat = $categories->firstWhere('slug', $selectedCategory);
+            if ($cat) {
+                $query->where(function ($q) use ($cat) {
+                    $q->where('gallery_category_id', $cat->id)
+                      ->orWhere('category', $cat->title);
+                });
+            }
+        }
+
+        $photos = $query->get();
+
+        return view('pages.gallery', compact('photos', 'categories', 'selectedCategory'));
     }
 
     public function registerForm(Request $request)
@@ -104,6 +124,14 @@ class ConferenceController extends Controller
     {
         if ($request->filled('company_website')) {
             abort(422, 'Spam detected.');
+        }
+
+        $cooldownKey = 'register-cooldown:' . $request->ip();
+        if (RateLimiter::tooManyAttempts($cooldownKey, 1)) {
+            $seconds = RateLimiter::availableIn($cooldownKey);
+            return back()
+                ->withInput($request->except('captcha'))
+                ->withErrors(['cooldown' => "Please wait {$seconds} seconds before registering again."]);
         }
 
         $validated = $request->validate([
@@ -129,10 +157,24 @@ class ConferenceController extends Controller
         $validated['status'] = 'confirmed';
 
         $registration = Registration::create($validated);
+        RateLimiter::hit($cooldownKey, 30);
+
+        try {
+            Mail::to($registration->email)->send(new RegistrationConfirmationMail($registration));
+        } catch (\Throwable $e) {
+            Log::warning('Registration confirmation email failed: ' . $e->getMessage());
+        }
 
         return redirect()
             ->route('register')
             ->with('registration_success', $registration->only(['full_name', 'organization', 'reference_code', 'ticket_type']));
+    }
+
+    public function gatePass(string $reference)
+    {
+        $registration = Registration::where('reference_code', $reference)->firstOrFail();
+
+        return view('pages.gate-pass', compact('registration'));
     }
 
     public function contactForm(Request $request)
@@ -167,11 +209,17 @@ class ConferenceController extends Controller
         session()->forget('contact_captcha');
 
         unset($validated['captcha']);
-        Inquiry::create($validated);
+        $inquiry = Inquiry::create($validated);
+
+        try {
+            Mail::to($inquiry->email)->send(new InquiryConfirmationMail($inquiry));
+        } catch (\Throwable $e) {
+            Log::warning('Inquiry confirmation email failed: ' . $e->getMessage());
+        }
 
         return redirect()
             ->route('contact')
-            ->with('contact_success', 'Thank you for reaching out! Our TOTEXPO partnerships & secretariat team will respond shortly.');
+            ->with('contact_success', 'Thank you for reaching out! A confirmation email has been sent and our TOTEXPO partnerships & secretariat team will respond shortly.');
     }
 
     private function generateCaptcha(string $sessionKey): string

@@ -1,161 +1,285 @@
 @extends('admin.layout')
 
 @section('title', 'Site Settings, SEO & Logos')
-@section('page_title', 'Site Settings, Branding, SEO & Images')
+@section('page_title', 'Site Settings, Branding, SEO & Media')
 
 @section('content')
+    <style>
+        .settings-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            border-bottom: 1px solid var(--metis-border);
+            padding-bottom: 14px;
+            margin-bottom: 22px;
+        }
+        .settings-tab {
+            background: transparent;
+            border: 1px solid var(--metis-border);
+            color: var(--metis-muted);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.15s ease;
+        }
+        .settings-tab:hover {
+            background: var(--metis-subtle);
+            color: var(--metis-text);
+        }
+        .settings-tab.active {
+            background: var(--metis-accent);
+            border-color: var(--metis-accent);
+            color: #ffffff;
+        }
+        .settings-panel { display: none; }
+        .settings-panel.active { display: block; }
+        .media-tile {
+            background: var(--metis-subtle);
+            border: 1px solid var(--metis-border);
+            border-radius: 10px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .media-preview {
+            height: 110px;
+            background: var(--metis-surface);
+            border: 1px solid var(--metis-border);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        .media-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: cover;
+        }
+        .media-preview.logo-fit img {
+            object-fit: contain;
+            padding: 8px;
+        }
+    </style>
+
     <form method="POST" action="{{ route('admin.settings.update') }}" enctype="multipart/form-data">
         @csrf
 
-        <div class="card">
-            <h3 style="margin-top:0; color:var(--orange);">1. Brand, Tagline &amp; Logos</h3>
-            <div class="grid-3">
-                <div class="form-group">
-                    <label class="form-label">Site Title</label>
-                    <input class="form-control" type="text" name="site_title" value="{{ $settings['site_title'] ?? '' }}">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Site Subtitle</label>
-                    <input class="form-control" type="text" name="site_subtitle" value="{{ $settings['site_subtitle'] ?? '' }}">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Tagline</label>
-                    <input class="form-control" type="text" name="tagline" value="{{ $settings['tagline'] ?? '' }}">
-                </div>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <div class="settings-tabs mb-0 pb-0 border-0" id="settingsTabs">
+                <button type="button" class="settings-tab active" data-tab="brand"><i class="bi bi-palette"></i> Brand &amp; Logos</button>
+                <button type="button" class="settings-tab" data-tab="event"><i class="bi bi-calendar-event"></i> Event &amp; Hero</button>
+                <button type="button" class="settings-tab" data-tab="media"><i class="bi bi-images"></i> Banners &amp; Images</button>
+                <button type="button" class="settings-tab" data-tab="seo"><i class="bi bi-search"></i> SEO &amp; Meta</button>
+                <button type="button" class="settings-tab" data-tab="support"><i class="bi bi-headset"></i> Support &amp; Footer</button>
             </div>
-            <div class="grid-3">
-                @foreach([
-                    'logo_path' => 'Main Site Logo',
-                    'favicon_path' => 'Favicon',
-                    'techtv_logo_path' => 'TechTV / Producer Logo',
-                ] as $key => $label)
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check2-circle"></i> Save All Settings
+            </button>
+        </div>
+
+        <!-- TAB 1: BRAND & LOGOS -->
+        <div class="settings-panel active" id="panel-brand">
+            <div class="card">
+                <h5 class="fw-bold mb-1">Brand Identity</h5>
+                <p class="small text-secondary mb-4">When a Main Logo is uploaded, it replaces the Site Title in the header &amp; footer.</p>
+                <div class="grid-3">
                     <div class="form-group">
-                        <label class="form-label">{{ $label }}</label>
-                        @if(!empty($settings[$key]))
-                            <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
-                                <img src="{{ asset($settings[$key]) }}" alt="{{ $label }}" style="height:48px; background:#fff; padding:4px; border-radius:6px;">
-                                <button type="button" class="btn btn-danger btn-sm" onclick="deleteSettingImage('{{ route('admin.settings.image.delete', $key) }}')">Delete</button>
-                            </div>
-                        @else
-                            <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">No image set</div>
-                        @endif
-                        <input class="form-control" type="file" name="{{ $key }}" accept=".jpg,.jpeg,.png,.webp">
+                        <label class="form-label">Site Title</label>
+                        <input class="form-control" type="text" name="site_title" value="{{ $settings['site_title'] ?? '' }}">
                     </div>
-                @endforeach
-            </div>
-        </div>
-
-        <div class="card">
-            <h3 style="margin-top:0; color:var(--orange);">2. SEO &amp; Meta Tags</h3>
-            <div class="form-group">
-                <label class="form-label">Meta Title</label>
-                <input class="form-control" type="text" name="meta_title" value="{{ $settings['meta_title'] ?? '' }}">
-            </div>
-            <div class="form-group">
-                <label class="form-label">Meta Description</label>
-                <textarea class="form-control" name="meta_description" rows="2">{{ $settings['meta_description'] ?? '' }}</textarea>
-            </div>
-            <div class="form-group">
-                <label class="form-label">Meta Keywords</label>
-                <input class="form-control" type="text" name="meta_keywords" value="{{ $settings['meta_keywords'] ?? '' }}">
-            </div>
-        </div>
-
-        <div class="card">
-            <h3 style="margin-top:0; color:var(--orange);">3. Event Details &amp; Hero Copy</h3>
-            <div class="grid-3">
-                <div class="form-group">
-                    <label class="form-label">Edition Label</label>
-                    <input class="form-control" type="text" name="event_edition" value="{{ $settings['event_edition'] ?? '' }}">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Event Date</label>
-                    <input class="form-control" type="text" name="event_date" value="{{ $settings['event_date'] ?? '' }}">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Event Time</label>
-                    <input class="form-control" type="text" name="event_time" value="{{ $settings['event_time'] ?? '' }}">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Venue</label>
-                    <input class="form-control" type="text" name="event_venue" value="{{ $settings['event_venue'] ?? '' }}">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Convener</label>
-                    <input class="form-control" type="text" name="convener_name" value="{{ $settings['convener_name'] ?? '' }}">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Countdown Target (ISO 8601)</label>
-                    <input class="form-control" type="text" name="event_countdown_iso" value="{{ $settings['event_countdown_iso'] ?? '' }}">
-                </div>
-            </div>
-            <div class="grid-2">
-                <div class="form-group">
-                    <label class="form-label">Hero Title Highlight</label>
-                    <input class="form-control" type="text" name="hero_title_highlight" value="{{ $settings['hero_title_highlight'] ?? '' }}">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Hero Title Rest</label>
-                    <input class="form-control" type="text" name="hero_title_rest" value="{{ $settings['hero_title_rest'] ?? '' }}">
-                </div>
-            </div>
-            <div class="form-group">
-                <label class="form-label">Hero Description</label>
-                <textarea class="form-control" name="hero_description" rows="3">{{ $settings['hero_description'] ?? '' }}</textarea>
-            </div>
-        </div>
-
-        <div class="card">
-            <h3 style="margin-top:0; color:var(--orange);">4. Banners &amp; Section Images</h3>
-            <div class="grid-3">
-                @foreach([
-                    'hero_banner_path' => 'Hero Background Banner',
-                    'flier_image_path' => 'Hero Flier Card Image',
-                    'expo_banner_path' => 'Expo Highlight Banner',
-                    'awards_banner_path' => 'Awards Highlight Banner',
-                    'award_trophy_path' => 'Awards Trophy Image',
-                    'about_hero_path' => 'About Page Image',
-                    'contact_banner_path' => 'Contact Page Banner',
-                ] as $key => $label)
                     <div class="form-group">
-                        <label class="form-label">{{ $label }}</label>
-                        @if(!empty($settings[$key]))
-                            <img src="{{ asset($settings[$key]) }}" alt="{{ $label }}" style="width:100%; height:110px; object-fit:cover; border-radius:8px; margin-bottom:8px;">
-                            <div style="margin-bottom:8px;">
-                                <button type="button" class="btn btn-danger btn-sm" onclick="deleteSettingImage('{{ route('admin.settings.image.delete', $key) }}')">Delete Image</button>
-                            </div>
-                        @else
-                            <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">No image set</div>
-                        @endif
-                        <input class="form-control" type="file" name="{{ $key }}" accept=".jpg,.jpeg,.png,.webp">
+                        <label class="form-label">Site Subtitle</label>
+                        <input class="form-control" type="text" name="site_subtitle" value="{{ $settings['site_subtitle'] ?? '' }}">
                     </div>
-                @endforeach
+                    <div class="form-group">
+                        <label class="form-label">Theme / Tagline</label>
+                        <input class="form-control" type="text" name="tagline" value="{{ $settings['tagline'] ?? '' }}">
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h5 class="fw-bold mb-1">Logos &amp; Favicon</h5>
+                <p class="small text-secondary mb-4">Accepted formats: JPG, PNG, WEBP.</p>
+                <div class="grid-3">
+                    @foreach([
+                        'logo_path' => 'Main Site Logo',
+                        'favicon_path' => 'Browser Favicon',
+                        'techtv_logo_path' => 'Producer / TechTV Logo',
+                    ] as $key => $label)
+                        <div class="media-tile">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <label class="form-label mb-0">{{ $label }}</label>
+                                    @if(!empty($settings[$key]))
+                                        <button type="button" class="btn btn-danger btn-sm" onclick="deleteSettingImage('{{ route('admin.settings.image.delete', $key) }}')">Delete</button>
+                                    @endif
+                                </div>
+                                <div class="media-preview logo-fit">
+                                    @if(!empty($settings[$key]))
+                                        <img src="{{ asset($settings[$key]) }}" alt="{{ $label }}">
+                                    @else
+                                        <span class="small text-secondary">No image set</span>
+                                    @endif
+                                </div>
+                            </div>
+                            <input class="form-control form-control-sm" type="file" name="{{ $key }}" accept=".jpg,.jpeg,.png,.webp">
+                        </div>
+                    @endforeach
+                </div>
             </div>
         </div>
 
-        <div class="card">
-            <h3 style="margin-top:0; color:var(--orange);">5. Support &amp; Contact Details</h3>
-            <div class="grid-3">
-                <div class="form-group">
-                    <label class="form-label">Support Email</label>
-                    <input class="form-control" type="email" name="support_email" value="{{ $settings['support_email'] ?? '' }}">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Support Phone</label>
-                    <input class="form-control" type="text" name="support_phone" value="{{ $settings['support_phone'] ?? '' }}">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Venue / Support Address</label>
-                    <input class="form-control" type="text" name="support_address" value="{{ $settings['support_address'] ?? '' }}">
+        <!-- TAB 2: EVENT & HERO -->
+        <div class="settings-panel" id="panel-event">
+            <div class="card">
+                <h5 class="fw-bold mb-1">Event Schedule &amp; Venue</h5>
+                <p class="small text-secondary mb-4">Controls event dates, venue, and convener details across the website.</p>
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label class="form-label">Edition / Pill Label</label>
+                        <input class="form-control" type="text" name="event_edition" value="{{ $settings['event_edition'] ?? '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Event Date</label>
+                        <input class="form-control" type="text" name="event_date" value="{{ $settings['event_date'] ?? '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Event Time</label>
+                        <input class="form-control" type="text" name="event_time" value="{{ $settings['event_time'] ?? '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Venue</label>
+                        <input class="form-control" type="text" name="event_venue" value="{{ $settings['event_venue'] ?? '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Convener</label>
+                        <input class="form-control" type="text" name="convener_name" value="{{ $settings['convener_name'] ?? '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Countdown Target (ISO 8601)</label>
+                        <input class="form-control" type="text" name="event_countdown_iso" value="{{ $settings['event_countdown_iso'] ?? '' }}">
+                    </div>
                 </div>
             </div>
-            <div class="form-group">
-                <label class="form-label">Footer About Text</label>
-                <textarea class="form-control" name="footer_about" rows="2">{{ $settings['footer_about'] ?? '' }}</textarea>
+
+            <div class="card">
+                <h5 class="fw-bold mb-1">Hero Headline &amp; Intro</h5>
+                <p class="small text-secondary mb-4">Displayed at the top of the public homepage.</p>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label class="form-label">Hero Title Highlight</label>
+                        <input class="form-control" type="text" name="hero_title_highlight" value="{{ $settings['hero_title_highlight'] ?? '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Hero Title Rest (Optional)</label>
+                        <input class="form-control" type="text" name="hero_title_rest" value="{{ $settings['hero_title_rest'] ?? '' }}">
+                    </div>
+                </div>
+                <div class="form-group mb-0">
+                    <label class="form-label">Hero Description</label>
+                    <textarea class="form-control" name="hero_description" rows="3">{{ $settings['hero_description'] ?? '' }}</textarea>
+                </div>
             </div>
         </div>
 
-        <button type="submit" class="btn btn-primary" style="padding:14px 32px; font-size:15px;">Save All Settings</button>
+        <!-- TAB 3: BANNERS & MEDIA -->
+        <div class="settings-panel" id="panel-media">
+            <div class="card">
+                <h5 class="fw-bold mb-1">Page Banners &amp; Section Images</h5>
+                <p class="small text-secondary mb-4">Upload JPG, PNG, or WEBP images, or delete any banner to fall back to clean brand gradients.</p>
+                <div class="grid-3">
+                    @foreach([
+                        'hero_banner_path' => 'Hero Background Banner',
+                        'flier_image_path' => 'Flier Card Image',
+                        'expo_banner_path' => 'Expo Showcase Banner',
+                        'awards_banner_path' => 'Awards Highlight Banner',
+                        'award_trophy_path' => 'Awards Trophy Image',
+                        'about_hero_path' => 'About Page Image',
+                        'contact_banner_path' => 'Contact Page Banner',
+                    ] as $key => $label)
+                        <div class="media-tile">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <label class="form-label mb-0">{{ $label }}</label>
+                                    @if(!empty($settings[$key]))
+                                        <button type="button" class="btn btn-danger btn-sm" onclick="deleteSettingImage('{{ route('admin.settings.image.delete', $key) }}')">Delete</button>
+                                    @endif
+                                </div>
+                                <div class="media-preview">
+                                    @if(!empty($settings[$key]))
+                                        <img src="{{ asset($settings[$key]) }}" alt="{{ $label }}">
+                                    @else
+                                        <span class="small text-secondary">No image set</span>
+                                    @endif
+                                </div>
+                            </div>
+                            <input class="form-control form-control-sm" type="file" name="{{ $key }}" accept=".jpg,.jpeg,.png,.webp">
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: SEO & META -->
+        <div class="settings-panel" id="panel-seo">
+            <div class="card">
+                <h5 class="fw-bold mb-1">Search Engine Optimization (SEO)</h5>
+                <p class="small text-secondary mb-4">Controls HTML title, meta description, and search keywords.</p>
+                <div class="form-group">
+                    <label class="form-label">Meta Title</label>
+                    <input class="form-control" type="text" name="meta_title" value="{{ $settings['meta_title'] ?? '' }}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Meta Description</label>
+                    <textarea class="form-control" name="meta_description" rows="3">{{ $settings['meta_description'] ?? '' }}</textarea>
+                </div>
+                <div class="form-group mb-0">
+                    <label class="form-label">Meta Keywords</label>
+                    <input class="form-control" type="text" name="meta_keywords" value="{{ $settings['meta_keywords'] ?? '' }}">
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 5: SUPPORT & FOOTER -->
+        <div class="settings-panel" id="panel-support">
+            <div class="card">
+                <h5 class="fw-bold mb-1">Secretariat Contact &amp; Footer</h5>
+                <p class="small text-secondary mb-4">Displayed on the Contact page, Registration sidebar, and site Footer.</p>
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label class="form-label">Support Email</label>
+                        <input class="form-control" type="email" name="support_email" value="{{ $settings['support_email'] ?? '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Support Phone</label>
+                        <input class="form-control" type="text" name="support_phone" value="{{ $settings['support_phone'] ?? '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Venue / Support Address</label>
+                        <input class="form-control" type="text" name="support_address" value="{{ $settings['support_address'] ?? '' }}">
+                    </div>
+                </div>
+                <div class="form-group mb-0">
+                    <label class="form-label">Footer About Text</label>
+                    <textarea class="form-control" name="footer_about" rows="3">{{ $settings['footer_about'] ?? '' }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check2-circle"></i> Save All Settings
+            </button>
+        </div>
     </form>
 
     <form id="deleteImageForm" method="POST" style="display:none;">
@@ -169,5 +293,15 @@
             form.action = actionUrl;
             form.submit();
         }
+
+        document.querySelectorAll('#settingsTabs .settings-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('#settingsTabs .settings-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.settings-panel').forEach(p => p.classList.remove('active'));
+                this.classList.add('active');
+                const panel = document.getElementById('panel-' + this.dataset.tab);
+                if (panel) panel.classList.add('active');
+            });
+        });
     </script>
 @endsection

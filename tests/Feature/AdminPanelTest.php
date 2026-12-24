@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Mail\BroadcastMail;
+use App\Models\GalleryCategory;
+use App\Models\Registration;
 use App\Models\Speaker;
 use App\Models\Sponsor;
 use App\Models\TotEvent;
@@ -10,6 +13,7 @@ use Database\Seeders\AdminAndSettingsSeeder;
 use Database\Seeders\ConferenceSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class AdminPanelTest extends TestCase
@@ -53,6 +57,8 @@ class AdminPanelTest extends TestCase
             '/admin/awards/create',
             '/admin/registrations',
             '/admin/inquiries',
+            '/admin/broadcast',
+            '/admin/profile',
         ];
 
         foreach ($pages as $url) {
@@ -226,5 +232,118 @@ class AdminPanelTest extends TestCase
         $this->actingAs($admin)->post('/admin/settings', [
             'logo_path' => UploadedFile::fake()->create('doc.pdf', 100, 'application/pdf'),
         ])->assertSessionHasErrors('logo_path');
+    }
+
+    public function test_admin_can_send_broadcast_email(): void
+    {
+        Mail::fake();
+        $admin = User::where('email', 'admin@totexpo.com.ng')->first();
+
+        Registration::create([
+            'full_name' => 'Broadcast User 1',
+            'email' => 'u1@example.com',
+            'phone' => '+2348000000011',
+            'organization' => 'Org 1',
+            'ticket_type' => 'delegate',
+            'reference_code' => 'TOT-2027-BC0001',
+            'status' => 'confirmed',
+        ]);
+        Registration::create([
+            'full_name' => 'Broadcast User 2',
+            'email' => 'u2@example.com',
+            'phone' => '+2348000000012',
+            'organization' => 'Org 2',
+            'ticket_type' => 'vip',
+            'reference_code' => 'TOT-2027-BC0002',
+            'status' => 'confirmed',
+        ]);
+
+        $this->actingAs($admin)->post('/admin/broadcast', [
+            'audience' => 'registrations',
+            'subject' => 'TOTEXPO 2027 Update',
+            'message' => 'See you at Oriental Hotel!',
+        ])->assertRedirect('/admin/broadcast')->assertSessionHas('success');
+
+        Mail::assertSent(BroadcastMail::class, 2);
+    }
+
+    public function test_admin_can_create_rename_and_filter_gallery_categories(): void
+    {
+        $admin = User::where('email', 'admin@totexpo.com.ng')->first();
+
+        $this->actingAs($admin)->post('/admin/gallery/categories', [
+            'title' => 'TOTEXPO 2027 Preview',
+            'sort_order' => 10,
+        ])->assertRedirect('/admin/gallery');
+
+        $cat = GalleryCategory::where('title', 'TOTEXPO 2027 Preview')->first();
+        $this->assertNotNull($cat);
+
+        $this->actingAs($admin)->post('/admin/gallery', [
+            'title' => 'Stage Highlight',
+            'gallery_category_id' => $cat->id,
+            'image' => UploadedFile::fake()->image('stage.jpg', 800, 600),
+        ])->assertRedirect('/admin/gallery');
+
+        $this->actingAs($admin)->put("/admin/gallery/categories/{$cat->id}", [
+            'title' => 'TOTEXPO 2027 Renamed',
+            'sort_order' => 10,
+        ])->assertRedirect('/admin/gallery');
+
+        $cat->refresh();
+        $this->assertSame('TOTEXPO 2027 Renamed', $cat->title);
+
+        $this->get('/gallery?category=' . $cat->slug)
+            ->assertStatus(200)
+            ->assertSee('TOTEXPO 2027 Renamed')
+            ->assertSee('Stage Highlight');
+    }
+
+    public function test_admin_login_shows_logo_and_forgot_password_flow(): void
+    {
+        $this->get('/admin/login')
+            ->assertStatus(200)
+            ->assertSee('images/logos/totce-logo.png')
+            ->assertSee('Forgot password?');
+
+        $this->get('/admin/forgot-password')
+            ->assertStatus(200)
+            ->assertSee('Send Password Reset Link');
+
+        $this->post('/admin/forgot-password', [
+            'email' => 'notanadmin@example.com',
+        ])->assertSessionHasErrors('email');
+
+        $this->post('/admin/forgot-password', [
+            'email' => 'admin@totexpo.com.ng',
+        ])->assertSessionHas('status');
+    }
+
+    public function test_admin_can_update_profile_and_password(): void
+    {
+        $admin = User::where('email', 'admin@totexpo.com.ng')->first();
+
+        $this->actingAs($admin)->put('/admin/profile', [
+            'name' => 'TOTEXPO Super Admin',
+            'email' => 'superadmin@totexpo.com.ng',
+            'phone' => '+2348012345678',
+        ])->assertRedirect('/admin/profile')->assertSessionHas('success');
+
+        $admin->refresh();
+        $this->assertSame('TOTEXPO Super Admin', $admin->name);
+        $this->assertSame('superadmin@totexpo.com.ng', $admin->email);
+        $this->assertSame('+2348012345678', $admin->phone);
+
+        $this->actingAs($admin)->put('/admin/profile/password', [
+            'current_password' => 'WrongPassword',
+            'password' => 'NewPass@2027',
+            'password_confirmation' => 'NewPass@2027',
+        ])->assertSessionHasErrors('current_password');
+
+        $this->actingAs($admin)->put('/admin/profile/password', [
+            'current_password' => 'Totexpo@2026',
+            'password' => 'NewPass@2027',
+            'password_confirmation' => 'NewPass@2027',
+        ])->assertRedirect('/admin/profile')->assertSessionHas('success');
     }
 }

@@ -27,7 +27,12 @@
             <tbody>
                 @forelse($registrations as $reg)
                     <tr>
-                        <td style="font-family:monospace; color:var(--gold);">{{ $reg->reference_code }}</td>
+                        <td>
+                            <strong style="font-family:monospace; color:var(--metis-accent);">{{ $reg->reference_code }}</strong><br>
+                            <a href="{{ route('gate-pass.show', $reg->reference_code) }}" target="_blank" style="font-size:11px; color:var(--metis-muted); text-decoration:none;">
+                                <i class="bi bi-upc-scan"></i> Gate Pass
+                            </a>
+                        </td>
                         <td><strong>{{ $reg->full_name }}</strong><br><span style="font-size:12px; color:var(--muted);">{{ $reg->email }} &bull; {{ $reg->phone }}</span></td>
                         <td>{{ $reg->organization }}<br><span style="font-size:12px; color:var(--muted);">{{ $reg->job_title }}</span></td>
                         <td><span class="badge">{{ strtoupper(str_replace('_', ' ', $reg->ticket_type)) }}</span></td>
