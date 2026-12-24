@@ -34,7 +34,7 @@ class BroadcastMail extends Mailable
     {
         return new Content(
             view: 'emails.broadcast',
-            text: 'emails.broadcast-text',
+            text: view()->exists('emails.broadcast-text') ? 'emails.broadcast-text' : null,
         );
     }
 }
