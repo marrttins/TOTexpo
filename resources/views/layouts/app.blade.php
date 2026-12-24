@@ -115,9 +115,8 @@
                         <li><strong>Venue:</strong> {{ $site['event_venue'] ?? 'Oriental Hotel, Lekki, Lagos' }}</li>
                         <li><strong>Email:</strong> <a href="mailto:{{ $site['support_email'] ?? 'Info@totexpo.com.ng' }}" style="text-decoration:underline;">{{ $site['support_email'] ?? 'Info@totexpo.com.ng' }}</a></li>
                         <li><strong>Phone:</strong> {{ $site['support_phone'] ?? '+234 800 TOT EXPO' }}</li>
-                        <li style="margin-top:8px; display:flex; align-items:center; gap:12px;">
+                        <li style="margin-top:8px;">
                             <a href="{{ route('register') }}" class="btn-primary btn-sm">Reserve Seat</a>
-                            <a href="{{ route('admin.login') }}" style="font-size:12px; color:#cbd5e1;">Admin</a>
                         </li>
                     </ul>
                 </div>

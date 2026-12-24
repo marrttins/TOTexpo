@@ -99,6 +99,16 @@ class AdminPanelTest extends TestCase
             ->assertRedirect('/admin/settings');
 
         $this->get('/')->assertDontSee('shift-1.jpeg');
+
+        $this->actingAs($admin)->delete('/admin/settings/image/flier_image_path')
+            ->assertRedirect('/admin/settings');
+
+        $this->get('/')->assertDontSee('tot-flier-2026.webp');
+
+        $this->actingAs($admin)->delete('/admin/settings/image/awards_banner_path')
+            ->assertRedirect('/admin/settings');
+
+        $this->get('/awards')->assertDontSee('totaward-2026.jpeg');
     }
 
     public function test_admin_can_create_and_delete_speaker(): void

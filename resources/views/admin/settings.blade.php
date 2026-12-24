@@ -111,27 +111,28 @@
                 <p class="small text-secondary mb-4">Accepted formats: JPG, PNG, WEBP.</p>
                 <div class="grid-3">
                     @foreach([
-                        'logo_path' => 'Main Site Logo',
-                        'favicon_path' => 'Browser Favicon',
-                        'techtv_logo_path' => 'Producer / TechTV Logo',
-                    ] as $key => $label)
+                        'logo_path' => ['label' => 'Main Site Logo', 'size' => 'Recommended: 300 × 90 px (PNG/WEBP, transparent)'],
+                        'favicon_path' => ['label' => 'Browser Favicon', 'size' => 'Recommended: 64 × 64 px or 128 × 128 px (1:1 PNG)'],
+                        'techtv_logo_path' => ['label' => 'Producer / TechTV Logo', 'size' => 'Recommended: 240 × 100 px (PNG/JPG)'],
+                    ] as $key => $meta)
                         <div class="media-tile">
                             <div>
                                 <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <label class="form-label mb-0">{{ $label }}</label>
+                                    <label class="form-label mb-0">{{ $meta['label'] }}</label>
                                     @if(!empty($settings[$key]))
                                         <button type="button" class="btn btn-danger btn-sm" onclick="deleteSettingImage('{{ route('admin.settings.image.delete', $key) }}')">Delete</button>
                                     @endif
                                 </div>
                                 <div class="media-preview logo-fit">
                                     @if(!empty($settings[$key]))
-                                        <img src="{{ asset($settings[$key]) }}" alt="{{ $label }}">
+                                        <img src="{{ asset($settings[$key]) }}" alt="{{ $meta['label'] }}">
                                     @else
                                         <span class="small text-secondary">No image set</span>
                                     @endif
                                 </div>
                             </div>
                             <input class="form-control form-control-sm" type="file" name="{{ $key }}" accept=".jpg,.jpeg,.png,.webp">
+                            <div class="small text-secondary mt-2" style="font-size:11px;">{{ $meta['size'] }}</div>
                         </div>
                     @endforeach
                 </div>
@@ -198,31 +199,32 @@
                 <p class="small text-secondary mb-4">Upload JPG, PNG, or WEBP images, or delete any banner to fall back to clean brand gradients.</p>
                 <div class="grid-3">
                     @foreach([
-                        'hero_banner_path' => 'Hero Background Banner',
-                        'flier_image_path' => 'Flier Card Image',
-                        'expo_banner_path' => 'Expo Showcase Banner',
-                        'awards_banner_path' => 'Awards Highlight Banner',
-                        'award_trophy_path' => 'Awards Trophy Image',
-                        'about_hero_path' => 'About Page Image',
-                        'contact_banner_path' => 'Contact Page Banner',
-                    ] as $key => $label)
+                        'hero_banner_path' => ['label' => 'Hero Background Banner', 'size' => 'Homepage Hero • Recommended: 1920 × 900 px (16:9 wide)'],
+                        'flier_image_path' => ['label' => 'Flier Card Image', 'size' => 'Homepage Prologue • Recommended: 1024 × 691 px (3:2)'],
+                        'expo_banner_path' => ['label' => 'Expo Showcase Banner', 'size' => '/expo Page • Recommended: 1200 × 800 px (3:2)'],
+                        'awards_banner_path' => ['label' => 'Awards Page Banner', 'size' => '/awards Header • Recommended: 1920 × 600 px (Wide)'],
+                        'award_trophy_path' => ['label' => 'Awards Trophy Image', 'size' => '/awards Page • Recommended: 800 × 800 px (1:1)'],
+                        'about_hero_path' => ['label' => 'About Page Image', 'size' => '/about Page • Recommended: 1200 × 800 px (3:2)'],
+                        'contact_banner_path' => ['label' => 'Contact Page Banner', 'size' => '/contact Page • Recommended: 1200 × 675 px (16:9)'],
+                    ] as $key => $meta)
                         <div class="media-tile">
                             <div>
                                 <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <label class="form-label mb-0">{{ $label }}</label>
+                                    <label class="form-label mb-0">{{ $meta['label'] }}</label>
                                     @if(!empty($settings[$key]))
                                         <button type="button" class="btn btn-danger btn-sm" onclick="deleteSettingImage('{{ route('admin.settings.image.delete', $key) }}')">Delete</button>
                                     @endif
                                 </div>
                                 <div class="media-preview">
                                     @if(!empty($settings[$key]))
-                                        <img src="{{ asset($settings[$key]) }}" alt="{{ $label }}">
+                                        <img src="{{ asset($settings[$key]) }}" alt="{{ $meta['label'] }}">
                                     @else
                                         <span class="small text-secondary">No image set</span>
                                     @endif
                                 </div>
                             </div>
                             <input class="form-control form-control-sm" type="file" name="{{ $key }}" accept=".jpg,.jpeg,.png,.webp">
+                            <div class="small text-secondary mt-2" style="font-size:11px;">{{ $meta['size'] }}</div>
                         </div>
                     @endforeach
                 </div>

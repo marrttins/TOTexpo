@@ -694,6 +694,9 @@
 
                 <div
                     style="background:linear-gradient(155deg, #07193D 0%, #1D4ED8 100%); color:#fff; border-radius:18px; padding:32px; border:2px solid #FACC15; box-shadow:0 20px 45px rgba(7,25,61,0.18);">
+                    @if(!empty($site['flier_image_path']))
+                        <img src="{{ asset($site['flier_image_path']) }}" alt="TOTEXPO 2027 Flier" style="width:100%; border-radius:12px; margin-bottom:20px; display:block;">
+                    @endif
                     <div
                         style="font-size:12px; font-weight:800; letter-spacing:0.1em; text-transform:uppercase; color:#FACC15; margin-bottom:10px;">
                         Urgent National &amp; Business Priorities</div>

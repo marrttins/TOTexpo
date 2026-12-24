@@ -3,7 +3,7 @@
 @section('title', 'Titans of Tech Africa Awards 2027 | TOTEXPO')
 
 @section('content')
-    <section class="page-banner">
+    <section class="page-banner" @if(!empty($site['awards_banner_path'])) style="background: linear-gradient(135deg, rgba(7,25,61,0.88) 0%, rgba(29,78,216,0.80) 60%, rgba(10,37,88,0.92) 100%), url('{{ asset($site['awards_banner_path']) }}') center/cover no-repeat;" @endif>
         <div class="container">
             <span class="eyebrow">23rd Edition &bull; The Tech Industry Grammys</span>
             <h1 class="section-title">Titans of Tech Africa Awards (TOTA)</h1>
