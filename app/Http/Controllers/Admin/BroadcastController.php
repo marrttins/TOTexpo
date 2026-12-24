@@ -25,7 +25,8 @@ class BroadcastController extends Controller
     public function send(Request $request)
     {
         $data = $request->validate([
-            'audience' => ['required', 'in:all,registrations,inquiries,delegate,vip,exhibitor,sponsor,awards_gala'],
+            'audience' => ['required', 'in:all,registrations,inquiries,delegate,vip,exhibitor,sponsor,awards_gala,custom'],
+            'custom_emails' => ['nullable', 'string', 'max:5000'],
             'subject' => ['required', 'string', 'max:255'],
             'message' => ['required', 'string', 'max:10000'],
         ]);
@@ -38,8 +39,13 @@ class BroadcastController extends Controller
             $emails = Inquiry::pluck('email');
         } elseif ($data['audience'] === 'all') {
             $emails = Registration::pluck('email')->merge(Inquiry::pluck('email'));
-        } else {
+        } elseif ($data['audience'] !== 'custom') {
             $emails = Registration::where('ticket_type', $data['audience'])->pluck('email');
+        }
+
+        if (! empty($data['custom_emails'])) {
+            $extra = preg_split('/[\s,;]+/', $data['custom_emails'], -1, PREG_SPLIT_NO_EMPTY);
+            $emails = $emails->merge($extra);
         }
 
         $recipients = $emails
@@ -53,17 +59,33 @@ class BroadcastController extends Controller
         }
 
         $sent = 0;
+        $failed = 0;
+        $lastError = null;
+
         foreach ($recipients as $email) {
             try {
                 Mail::to($email)->send(new BroadcastMail($data['subject'], $data['message']));
                 $sent++;
             } catch (\Throwable $e) {
-                Log::warning("Broadcast email failed for {$email}: " . $e->getMessage());
+                $failed++;
+                $lastError = $e->getMessage();
+                Log::warning("Broadcast email failed for {$email}: " . $lastError);
             }
+        }
+
+        if ($sent === 0 && $failed > 0) {
+            return back()->withInput()->withErrors([
+                'broadcast' => "Failed to send broadcast email ({$failed} failed): {$lastError}",
+            ]);
+        }
+
+        $msg = "Broadcast email sent to {$sent} recipient(s).";
+        if ($failed > 0) {
+            $msg .= " ({$failed} failed; check storage/logs/laravel.log)";
         }
 
         return redirect()
             ->route('admin.broadcast.index')
-            ->with('success', "Broadcast email sent to {$sent} recipient(s).");
+            ->with('success', $msg);
     }
 }

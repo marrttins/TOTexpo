@@ -275,6 +275,15 @@ class AdminPanelTest extends TestCase
         ])->assertRedirect('/admin/broadcast')->assertSessionHas('success');
 
         Mail::assertSent(BroadcastMail::class, 2);
+
+        $this->actingAs($admin)->post('/admin/broadcast', [
+            'audience' => 'custom',
+            'custom_emails' => '9jabaymall@gmail.com, test2@example.com',
+            'subject' => 'Custom Test',
+            'message' => 'Testing custom list.',
+        ])->assertRedirect('/admin/broadcast')->assertSessionHas('success');
+
+        Mail::assertSent(BroadcastMail::class, 4);
     }
 
     public function test_admin_can_create_rename_and_filter_gallery_categories(): void

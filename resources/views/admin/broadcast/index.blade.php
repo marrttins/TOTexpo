@@ -21,7 +21,14 @@
                         <option value="exhibitor" {{ old('audience') === 'exhibitor' ? 'selected' : '' }}>Exhibitors Only</option>
                         <option value="sponsor" {{ old('audience') === 'sponsor' ? 'selected' : '' }}>Sponsors Only</option>
                         <option value="awards_gala" {{ old('audience') === 'awards_gala' ? 'selected' : '' }}>Awards Gala Guests Only</option>
+                        <option value="custom" {{ old('audience') === 'custom' ? 'selected' : '' }}>Custom Email List Only</option>
                     </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="custom_emails">Additional / Custom Emails (Optional)</label>
+                    <input class="form-control" type="text" id="custom_emails" name="custom_emails" value="{{ old('custom_emails') }}" placeholder="e.g. 9jabaymall@gmail.com, partner@company.com">
+                    <div class="small text-secondary mt-1">Comma-separated emails to include (or send exclusively when "Custom Email List Only" is selected).</div>
                 </div>
 
                 <div class="form-group">
