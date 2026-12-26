@@ -1,6 +1,77 @@
 @extends('layouts.app')
 
-@section('title', $site['meta_title'] ?? 'Titans of Tech Conference & Expo 2026 | Quantum Shift')
+@section('title', $site['meta_title'] ?? 'Titans of Tech Conference & Expo 2027 | Digital Sovereignty')
+
+@push('structured_data')
+    <script type="application/ld+json">
+        {!! json_encode([
+            '@context' => 'https://schema.org',
+            '@type' => 'Event',
+            'name' => 'Titans of Tech Conference & Expo 2027',
+            'description' => $site['meta_description'] ?? 'Titans of Tech Conference & Expo 2027 (TOTCE 2027) — Theme: Digital Sovereignty. Bringing together builders, telecom operators, policymakers, investors, and enterprise leaders in Lagos, Nigeria.',
+            'startDate' => '2027-07-23T09:00:00+01:00',
+            'endDate' => '2027-07-23T20:00:00+01:00',
+            'eventStatus' => 'https://schema.org/EventScheduled',
+            'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
+            'location' => [
+                '@type' => 'Place',
+                'name' => 'Oriental Hotel, Lekki',
+                'address' => [
+                    '@type' => 'PostalAddress',
+                    'streetAddress' => '3 Lekki - Epe Expressway, Victoria Island / Lekki',
+                    'addressLocality' => 'Lagos',
+                    'addressCountry' => 'NG',
+                ],
+            ],
+            'organizer' => [
+                '@type' => 'Organization',
+                'name' => 'Titans of Tech Conference & Expo',
+                'url' => url('/'),
+            ],
+            'url' => url('/'),
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+    </script>
+    <script type="application/ld+json">
+        {!! json_encode([
+            '@context' => 'https://schema.org',
+            '@type' => 'FAQPage',
+            'mainEntity' => [
+                [
+                    '@type' => 'Question',
+                    'name' => 'When and where is Titans of Tech Conference & Expo 2027 taking place?',
+                    'acceptedAnswer' => [
+                        '@type' => 'Answer',
+                        'text' => 'Titans of Tech Conference & Expo 2027 (TOTCE 2027) takes place on July 23, 2027 at Oriental Hotel, Lekki, Lagos, Nigeria, featuring a Morning Session (9:00 AM - 4:00 PM) and the Titans of Tech Africa Awards & Gala in the evening (6:00 PM - 8:00 PM).',
+                    ],
+                ],
+                [
+                    '@type' => 'Question',
+                    'name' => 'What is the theme of TOTEXPO 2027?',
+                    'acceptedAnswer' => [
+                        '@type' => 'Answer',
+                        'text' => 'The theme for Titans of Tech Conference & Expo 2027 is Digital Sovereignty, focusing on digital infrastructure, data ownership, AI economy, broadband connectivity, cybersecurity, and digital trust across Nigeria and Africa.',
+                    ],
+                ],
+                [
+                    '@type' => 'Question',
+                    'name' => 'What flagship events are part of Titans of Tech Conference & Expo 2027?',
+                    'acceptedAnswer' => [
+                        '@type' => 'Answer',
+                        'text' => 'Flagship events include the Executive Fireside Chat, Women in Technology & Digital Inclusion Forum, NextGen Leaders Roundtable, and the 23rd edition of the Titans of Tech Africa Awards & Gala (TOTA).',
+                    ],
+                ],
+                [
+                    '@type' => 'Question',
+                    'name' => 'How can I register, exhibit, or apply to speak at TOTEXPO 2027?',
+                    'acceptedAnswer' => [
+                        '@type' => 'Answer',
+                        'text' => 'You can register as a delegate, VIP, sponsor, or exhibitor via the registration page at ' . route('register') . ', or apply to speak via ' . route('speakers') . '.',
+                    ],
+                ],
+            ],
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+    </script>
+@endpush
 
 @push('styles')
     <style>
@@ -19,47 +90,89 @@
 
         .tp-hero {
             position: relative;
-            min-height: 612px;
+            min-height: 640px;
             display: flex;
             align-items: center;
             justify-content: center;
             text-align: center;
-            background:
-                linear-gradient(180deg, rgba(7, 25, 61, 0.84) 0%, rgba(29, 78, 216, 0.78) 55%, rgba(7, 25, 61, 0.92) 100%)@if(!empty($site['hero_banner_path'])),
-                url("{{ asset($site['hero_banner_path']) }}") center top/cover no-repeat @endif;
+            overflow: hidden;
+            background: #07193D;
             color: #fff;
             padding: 96px 0 72px;
             border-bottom: 4px solid var(--tp-yellow);
         }
 
+        @if(!empty($site['hero_banner_path']))
+        .tp-hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url("{{ asset($site['hero_banner_path']) }}") center top/cover no-repeat;
+            filter: grayscale(100%) contrast(1.1);
+            z-index: 0;
+        }
+        @endif
+
+        .tp-hero::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(122deg, rgba(7, 25, 61, 0.78) 0%, rgba(10, 37, 88, 0.68) 60%, rgba(249, 115, 22, 0.72) 60.2%, rgba(250, 204, 21, 0.42) 100%);
+            z-index: 1;
+        }
+
+        .tp-hero .container {
+            position: relative;
+            z-index: 2;
+        }
+
         .tp-mid-banner {
-            max-width: 920px;
+            max-width: 980px;
             margin: 0 auto;
         }
 
+        .tp-constellation-wrap {
+            position: relative;
+            display: inline-block;
+            padding: 10px 18px;
+            margin: 6px auto 12px;
+        }
+
+        .tp-constellation-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0.72;
+        }
+
         .tp-hero-title {
+            position: relative;
+            z-index: 1;
             font-family: 'Montserrat', sans-serif;
-            font-size: clamp(38px, 6.2vw, 72px);
-            font-weight: 900;
-            line-height: 1.04;
-            letter-spacing: -0.02em;
+            font-size: clamp(30px, 5.4vw, 64px);
+            font-weight: 800;
+            line-height: 1.2;
+            letter-spacing: 0.24em;
             text-transform: uppercase;
             margin: 0;
-            color: #fff;
-            text-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+            color: #ffffff;
+            text-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
         }
 
         .tp-hero-title span {
-            color: #FACC15;
+            color: #ffffff;
             display: block;
         }
 
         .tp-hero-sub {
-            font-size: clamp(16px, 2vw, 21px);
-            color: #E6F4F7;
-            max-width: 720px;
-            margin: 18px auto 0;
-            font-weight: 500;
+            font-size: clamp(15px, 1.55vw, 17px);
+            color: #F1F5F9;
+            max-width: 820px;
+            margin: 14px auto 0;
+            font-weight: 400;
+            line-height: 1.7;
         }
 
         .tp-banner-tagline {
@@ -548,7 +661,8 @@
             }
 
             .tp-hero-title {
-                font-size: clamp(28px, 8vw, 44px);
+                font-size: clamp(22px, 6.8vw, 38px);
+                letter-spacing: 0.1em;
             }
 
             .tp-banner-tagline {
@@ -606,28 +720,52 @@
 @endpush
 
 @section('content')
-    <!-- HERO SECTION (Cloned Terrapinn Centered Banner + TOTEXPO 2027 Content) -->
+    <!-- HERO SECTION (Terrapinn Diagonal-Split + Constellation Network Style) -->
     <section class="tp-hero">
         <div class="container">
             <div class="tp-mid-banner">
                 <div
-                    style="display:inline-block; background:#FACC15; color:#07193D; font-family:'Montserrat',sans-serif; font-size:13px; font-weight:800; text-transform:uppercase; letter-spacing:0.1em; padding:8px 22px; border-radius:999px; margin-bottom:20px;">
-                    {{ $site['event_edition'] ?? 'Titans of Tech Conference & Expo 2027' }}
+                    style="display:inline-block; background:#FACC15; color:#07193D; font-family:'Montserrat',sans-serif; font-size:13px; font-weight:800; text-transform:uppercase; letter-spacing:0.12em; padding:8px 22px; border-radius:4px; margin-bottom:12px;">
+                    TITANS OF TECH CONFERENCE &amp; EXPO 2027
                 </div>
 
-                <h1 class="tp-hero-title">
-                    <span>{{ $site['hero_title_highlight'] ?? 'DIGITAL SOVEREIGNTY' }}</span>
-                    @if(!empty($site['hero_title_rest']))
-                        {{ $site['hero_title_rest'] }}
-                    @endif
-                </h1>
+                <div style="font-family:'Montserrat',sans-serif; font-size:clamp(16px, 2vw, 22px); font-weight:700; color:#FACC15; letter-spacing:0.06em; margin-bottom:14px;">
+                    The Gateway to the Global Technology Future.
+                </div>
+
+                <div style="font-size:12px; font-weight:800; letter-spacing:0.22em; text-transform:uppercase; color:#E2E8F0; margin-bottom:4px;">
+                    THEME:
+                </div>
+
+                <div class="tp-constellation-wrap">
+                    <svg class="tp-constellation-svg" viewBox="0 0 860 150" preserveAspectRatio="none" aria-hidden="true">
+                        <polyline points="40,42 150,108 265,34 395,112 520,38 645,108 790,42" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.5"/>
+                        <polyline points="150,108 310,115 520,38 690,34" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+                        <circle cx="40" cy="42" r="3" fill="#fff"/>
+                        <circle cx="150" cy="108" r="3" fill="#fff"/>
+                        <circle cx="265" cy="34" r="3" fill="#fff"/>
+                        <circle cx="395" cy="112" r="3" fill="#fff"/>
+                        <circle cx="520" cy="38" r="3" fill="#fff"/>
+                        <circle cx="645" cy="108" r="3" fill="#fff"/>
+                        <circle cx="790" cy="42" r="3" fill="#fff"/>
+                    </svg>
+                    <h1 class="tp-hero-title">
+                        <span>{{ $site['hero_title_highlight'] ?? 'DIGITAL SOVEREIGNTY' }}</span>
+                        @if(!empty($site['hero_title_rest']))
+                            {{ $site['hero_title_rest'] }}
+                        @endif
+                    </h1>
+                </div>
 
                 <p class="tp-hero-sub">
-                    {{ $site['hero_description'] ?? "The Titans of Tech Conference & Expo (TOTCE) brings together builders, telecom operators, policymakers, and enterprise leaders across AI, broadband infrastructure, cybersecurity, and digital finance." }}
+                    The Titans of Tech Conference &amp; Expo is an established African technology platform bringing together global technology leaders, policymakers, innovators, investors, telecom operators and enterprise executives to explore the future of digital infrastructure, artificial intelligence, cybersecurity, digital finance and technological innovation.
+                </p>
+                <p class="tp-hero-sub" style="margin-top:12px;">
+                    As Africa accelerates its digital transformation, Titans of Tech creates opportunities for strategic partnerships, investment, knowledge exchange and market access, connecting global expertise with Africa's growing digital economy.
                 </p>
 
                 <div class="tp-banner-tagline">
-                    {{ $site['event_date'] ?? 'July 23, 2027' }} &bull; {{ $site['event_time'] ?? '9:00pm' }} &bull;
+                    {{ $site['event_date'] ?? 'July 23, 2027' }} &bull; {{ $site['event_time'] ?? '9:00AM' }} &bull;
                     {{ $site['event_venue'] ?? 'Oriental Hotel, Lekki, Lagos' }}
                 </div>
 
@@ -656,7 +794,7 @@
                     <span
                         style="display:inline-block; background:#FACC15; color:#07193D; font-family:'Montserrat',sans-serif; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.1em; padding:5px 14px; border-radius:999px; margin-bottom:14px;">2027
                         Theme Narrative</span>
-                    <h2 class="tp-heading" style="margin-bottom:18px;">PROLOGUE: DIGITAL SOVEREIGNTY</h2>
+                    <h2 class="tp-heading" style="margin-bottom:18px;">PROLOGUE:<br> DIGITAL SOVEREIGNTY</h2>
 
                     <div
                         style="display:flex; flex-direction:column; gap:14px; color:var(--tp-ink); font-size:15.5px; line-height:1.7;">
@@ -892,22 +1030,88 @@
             <div class="industries-grid">
                 @php
                     $industries = [
-                        ['code' => 'AI', 'name' => 'Technology & AI', 'desc' => 'Artificial Intelligence, sovereign cloud, enterprise software, and emerging tech ecosystems.'],
-                        ['code' => '5G', 'name' => 'Telecoms & Broadband', 'desc' => 'Fibre-optic networks, 5G rollout, mobile operators, spectrum policy, and universal connectivity.'],
-                        ['code' => 'FIN', 'name' => 'Finance & Fintech', 'desc' => 'Programmable finance, digital banking, payment rails, open banking, and financial inclusion.'],
-                        ['code' => 'SEC', 'name' => 'Cybersecurity & Identity', 'desc' => 'National digital identity, NDPC data protection, threat intelligence, and cyber resilience.'],
-                        ['code' => 'ENG', 'name' => 'Energy & Smart Infrastructure', 'desc' => 'Green data centers, clean energy for telecom towers, and smart city infrastructure.'],
-                        ['code' => 'EDU', 'name' => 'Education & Digital Skills', 'desc' => 'EdTech platforms, STEM capacity building, developer pipelines, and workforce readiness.'],
-                        ['code' => 'HLT', 'name' => 'Health & BioTech', 'desc' => 'Telemedicine, digital health records, AI diagnostics, and connected healthcare delivery.'],
-                        ['code' => 'RTL', 'name' => 'Retail & E-Commerce', 'desc' => 'Digital commerce, omnichannel payments, supply-chain tech, and SME digitization.'],
-                        ['code' => 'TRN', 'name' => 'Transport & Logistics', 'desc' => 'Smart mobility, fleet telemetry, port automation, and digital trade corridors.'],
+                        [
+                            'name' => 'Technology & AI',
+                            'desc' => 'Artificial Intelligence, sovereign cloud, enterprise software, and emerging tech ecosystems.',
+                            'svg' => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>',
+                        ],
+                        [
+                            'name' => 'Telecoms & Broadband',
+                            'desc' => 'Fibre-optic networks, 5G rollout, mobile operators, spectrum policy, and universal connectivity.',
+                            'svg' => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>',
+                        ],
+                        [
+                            'name' => 'Finance & Fintech',
+                            'desc' => 'Programmable finance, digital banking, payment rails, open banking, and financial inclusion.',
+                            'svg' => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>',
+                        ],
+                        [
+                            'name' => 'Cybersecurity & Identity',
+                            'desc' => 'National digital identity, NDPC data protection, threat intelligence, and cyber resilience.',
+                            'svg' => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+                        ],
+                        [
+                            'name' => 'Energy & Smart Infrastructure',
+                            'desc' => 'Green data centers, clean energy for telecom towers, and smart city infrastructure.',
+                            'svg' => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+                        ],
+                        [
+                            'name' => 'Education & Digital Skills',
+                            'desc' => 'EdTech platforms, STEM capacity building, developer pipelines, and workforce readiness.',
+                            'svg' => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>',
+                        ],
+                        [
+                            'name' => 'Health & BioTech',
+                            'desc' => 'Telemedicine, digital health records, AI diagnostics, and connected healthcare delivery.',
+                            'svg' => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>',
+                        ],
+                        [
+                            'name' => 'Retail & E-Commerce',
+                            'desc' => 'Digital commerce, omnichannel payments, supply-chain tech, and SME digitization.',
+                            'svg' => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
+                        ],
+                        [
+                            'name' => 'Transport & Logistics',
+                            'desc' => 'Smart mobility, fleet telemetry, port automation, and digital trade corridors.',
+                            'svg' => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>',
+                        ],
                     ];
                 @endphp
                 @foreach($industries as $ind)
                     <div class="industry-card">
-                        <div class="industry-icon">{{ $ind['code'] }}</div>
+                        <div class="industry-icon">{!! $ind['svg'] !!}</div>
                         <h3 style="margin:0 0 8px; font-size:18px; color:var(--tp-navy);">{{ $ind['name'] }}</h3>
                         <p style="margin:0; font-size:14px; color:var(--tp-slate);">{{ $ind['desc'] }}</p>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    <!-- WHY TITANS OF TECH? -->
+    <section class="tp-section-light reveal-section" id="why-totexpo" style="border-bottom:1px solid #E2E8F0;">
+        <div class="container">
+            <h2 class="tp-heading">WHY TITANS OF TECH?</h2>
+            
+
+            <div class="grid-3" style="gap:20px;">
+                @php
+                    $whyReasons = [
+                        ['num' => '1', 'title' => 'Global Technology Partnerships', 'desc' => 'Connect with international technology companies, industry leaders and strategic partners.'],
+                        ['num' => '2', 'title' => "Access to Africa's Digital Economy", 'desc' => "Explore emerging markets, business opportunities and Africa's expanding technology ecosystem."],
+                        ['num' => '3', 'title' => 'Strategic Investment Opportunities', 'desc' => 'Discover investment prospects, innovative ventures and opportunities for business expansion.'],
+                        ['num' => '4', 'title' => 'Executive Networking', 'desc' => 'Engage with CEOs, policymakers, investors, entrepreneurs and influential industry stakeholders.'],
+                        ['num' => '5', 'title' => 'Technology Exhibition & Product Showcase', 'desc' => 'Demonstrate innovations, launch solutions and showcase products to a diverse business audience.'],
+                        ['num' => '6', 'title' => 'Policy & Regulatory Engagement', 'desc' => 'Engage with regulators, policymakers and institutional leaders shaping the digital economy.'],
+                    ];
+                @endphp
+                @foreach($whyReasons as $reason)
+                    <div class="industry-card" style="padding:24px;">
+                        <div style="display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:8px; background:#0A2558; color:#FACC15; font-family:'Montserrat',sans-serif; font-weight:900; font-size:15px; margin-bottom:14px;">
+                            {{ $reason['num'] }}
+                        </div>
+                        <h3 style="margin:0 0 8px; font-size:18px; color:var(--tp-navy);">{{ $reason['title'] }}</h3>
+                        <p style="margin:0; font-size:14px; color:var(--tp-slate); line-height:1.6;">{{ $reason['desc'] }}</p>
                     </div>
                 @endforeach
             </div>
@@ -1061,7 +1265,7 @@
                 @foreach($featuredSpeakers as $speaker)
                     <div class="tp-speaker-card" data-category="{{ $speaker->category }}">
                         <div class="speaker-img-wrap">
-                            <img src="{{ asset($speaker->image_path) }}" alt="{{ $speaker->name }}">
+                            <img src="{{ asset($speaker->image_path) }}" alt="{{ $speaker->name }}" loading="lazy" decoding="async">
                             <span class="speaker-badge"
                                 style="background:#0A2558; color:#FFFFFF; border-color:#FACC15;">{{ $speaker->category === 'guest' ? 'Special Guest' : ucfirst($speaker->category) }}</span>
                         </div>
@@ -1171,11 +1375,17 @@
             const sections = document.querySelectorAll('.reveal-section');
             if (!sections.length) return;
 
+            const isMobile = window.innerWidth <= 768;
+            if (isMobile) {
+                sections.forEach(s => s.classList.add('is-visible'));
+                return;
+            }
+
             sections.forEach(sec => {
                 const items = sec.querySelectorAll('.industry-card, .country-card, .event-card, .tp-speaker-card, .stat-box, .card');
                 items.forEach((item, idx) => {
                     item.classList.add('reveal-item');
-                    item.style.transitionDelay = Math.min(idx * 60, 360) + 'ms';
+                    item.style.transitionDelay = Math.min(idx * 50, 250) + 'ms';
                 });
             });
 
@@ -1191,7 +1401,7 @@
                         obs.unobserve(entry.target);
                     }
                 });
-            }, { threshold: 0.08 });
+            }, { threshold: 0.01, rootMargin: '0px 0px 80px 0px' });
 
             sections.forEach(s => revObs.observe(s));
         })();

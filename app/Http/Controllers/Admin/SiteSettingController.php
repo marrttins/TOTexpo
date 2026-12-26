@@ -12,6 +12,23 @@ class SiteSettingController extends Controller
     private array $textKeys = [
         'general' => ['site_title', 'site_subtitle', 'tagline'],
         'seo' => ['meta_title', 'meta_description', 'meta_keywords'],
+        'scripts' => [
+            'google_site_verification',
+            'google_adsense_id',
+            'google_analytics_id',
+            'header_scripts',
+            'body_scripts',
+            'footer_scripts',
+        ],
+        'social' => [
+            'social_facebook',
+            'social_x',
+            'social_linkedin',
+            'social_instagram',
+            'social_youtube',
+            'social_tiktok',
+            'social_whatsapp',
+        ],
         'event' => [
             'event_edition', 'event_date', 'event_time', 'event_countdown_iso',
             'event_venue', 'convener_name', 'hero_title_highlight',
@@ -24,6 +41,7 @@ class SiteSettingController extends Controller
         'logo_path',
         'favicon_path',
         'techtv_logo_path',
+        'powered_by_logo_path',
         'hero_banner_path',
         'flier_image_path',
         'expo_banner_path',
@@ -63,6 +81,13 @@ class SiteSettingController extends Controller
 
         foreach ($this->imageKeys as $imageKey) {
             if ($request->hasFile($imageKey) && $request->file($imageKey)->isValid()) {
+                $old = SiteSetting::getValue($imageKey);
+                if ($old && str_starts_with($old, 'uploads/settings/')) {
+                    $oldPath = public_path($old);
+                    if (is_file($oldPath)) {
+                        @unlink($oldPath);
+                    }
+                }
                 $file = $request->file($imageKey);
                 $ext = $file->getClientOriginalExtension() ?: 'png';
                 $filename = $imageKey . '-' . Str::random(8) . '.' . $ext;

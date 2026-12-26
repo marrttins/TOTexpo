@@ -17,6 +17,9 @@ use App\Http\Controllers\ConferenceController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/sitemap.xml', [ConferenceController::class, 'sitemap'])->name('sitemap');
+Route::get('/llms.txt', [ConferenceController::class, 'llmsTxt'])->name('llms');
+
 Route::get('/', [ConferenceController::class, 'home'])->name('home');
 Route::get('/about', [ConferenceController::class, 'about'])->name('about');
 Route::get('/speakers', [ConferenceController::class, 'speakers'])->name('speakers');

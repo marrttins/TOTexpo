@@ -177,6 +177,78 @@ class ConferenceController extends Controller
         return view('pages.gate-pass', compact('registration'));
     }
 
+    public function sitemap()
+    {
+        $staticUrls = [
+            route('home'),
+            route('about'),
+            route('speakers'),
+            route('agenda'),
+            route('expo'),
+            route('awards'),
+            route('gallery'),
+            route('register'),
+            route('contact'),
+        ];
+        $events = TotEvent::orderBy('sort_order')->get();
+
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+        foreach ($staticUrls as $url) {
+            $xml .= "  <url><loc>" . htmlspecialchars($url, ENT_XML1) . "</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>\n";
+        }
+        foreach ($events as $event) {
+            $xml .= "  <url><loc>" . htmlspecialchars(route('events.show', $event->slug), ENT_XML1) . "</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>\n";
+        }
+        $xml .= '</urlset>';
+
+        return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+    }
+
+    public function llmsTxt()
+    {
+        $events = TotEvent::orderBy('sort_order')->get();
+        $speakers = Speaker::orderBy('sort_order')->take(10)->get();
+
+        $lines = [
+            '# Titans of Tech Conference & Expo (TOTEXPO 2027)',
+            '',
+            '> Africa\'s premier technology, telecommunications, AI, cybersecurity, and digital economy conference & expo.',
+            '',
+            '- **Theme:** Digital Sovereignty',
+            '- **Date:** July 23, 2027 (Morning Session: 9:00 AM - 4:00 PM | 23rd TOT Africa Awards Gala: 6:00 PM - 8:00 PM)',
+            '- **Venue:** Oriental Hotel, Lekki, Lagos, Nigeria',
+            '- **Project Coordinator:** Don Pedro Aganbi',
+            '- **Contact:** Info@totexpo.com.ng',
+            '- **Prospectus:** ' . asset('docs/TOTEXPO-Prospectus.pdf'),
+            '',
+            '## Core Pages',
+            '- [Home](' . route('home') . ')',
+            '- [About Titans of Tech](' . route('about') . ')',
+            '- [Keynote Speakers](' . route('speakers') . ')',
+            '- [Agenda & Event Structure](' . route('agenda') . ')',
+            '- [Interactive Tech Expo & Sponsors](' . route('expo') . ')',
+            '- [Titans of Tech Africa Awards](' . route('awards') . ')',
+            '- [Event Gallery](' . route('gallery') . ')',
+            '- [Register](' . route('register') . ')',
+            '- [Contact Secretariat](' . route('contact') . ')',
+            '',
+            '## Flagship Events',
+        ];
+
+        foreach ($events as $event) {
+            $lines[] = '- [' . $event->title . '](' . route('events.show', $event->slug) . '): ' . $event->summary;
+        }
+
+        $lines[] = '';
+        $lines[] = '## Featured Speakers';
+        foreach ($speakers as $speaker) {
+            $lines[] = '- **' . $speaker->name . '** — ' . $speaker->title . ', ' . $speaker->organization;
+        }
+
+        return response(implode("\n", $lines) . "\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+    }
+
     public function contactForm(Request $request)
     {
         $selectedType = $request->query('type', 'general');

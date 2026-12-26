@@ -78,6 +78,8 @@
                 <button type="button" class="settings-tab" data-tab="event"><i class="bi bi-calendar-event"></i> Event &amp; Hero</button>
                 <button type="button" class="settings-tab" data-tab="media"><i class="bi bi-images"></i> Banners &amp; Images</button>
                 <button type="button" class="settings-tab" data-tab="seo"><i class="bi bi-search"></i> SEO &amp; Meta</button>
+                <button type="button" class="settings-tab" data-tab="scripts"><i class="bi bi-code-slash"></i> Tags &amp; Scripts</button>
+                <button type="button" class="settings-tab" data-tab="social"><i class="bi bi-share"></i> Social Media</button>
                 <button type="button" class="settings-tab" data-tab="support"><i class="bi bi-headset"></i> Support &amp; Footer</button>
             </div>
             <button type="submit" class="btn btn-primary">
@@ -114,6 +116,7 @@
                         'logo_path' => ['label' => 'Main Site Logo', 'size' => 'Recommended: 300 × 90 px (PNG/WEBP, transparent)'],
                         'favicon_path' => ['label' => 'Browser Favicon', 'size' => 'Recommended: 64 × 64 px or 128 × 128 px (1:1 PNG)'],
                         'techtv_logo_path' => ['label' => 'Producer / TechTV Logo', 'size' => 'Recommended: 240 × 100 px (PNG/JPG)'],
+                        'powered_by_logo_path' => ['label' => 'Footer "Powered By" Logo', 'size' => 'Footer • Recommended: 220 × 70 px (PNG/JPG)'],
                     ] as $key => $meta)
                         <div class="media-tile">
                             <div>
@@ -247,6 +250,86 @@
                 <div class="form-group mb-0">
                     <label class="form-label">Meta Keywords</label>
                     <input class="form-control" type="text" name="meta_keywords" value="{{ $settings['meta_keywords'] ?? '' }}">
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 5: TAGS, SHORTCODES & GOOGLE INTEGRATIONS -->
+        <div class="settings-panel" id="panel-scripts">
+            <div class="card">
+                <h5 class="fw-bold mb-1">Google Search Console, AdSense &amp; Analytics</h5>
+                <p class="small text-secondary mb-4">Enter just the ID/verification code or paste the full HTML tag — both are supported automatically.</p>
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label class="form-label">Google Search Console Tag / Code</label>
+                        <input class="form-control" type="text" name="google_site_verification" value="{{ $settings['google_site_verification'] ?? '' }}" placeholder='e.g. abc123... or <meta name="google-site-verification" ...>'>
+                        <div class="small text-secondary mt-1" style="font-size:11px;">Injected inside <code>&lt;head&gt;</code> for domain/site ownership verification.</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Google AdSense Publisher ID / Tag</label>
+                        <input class="form-control" type="text" name="google_adsense_id" value="{{ $settings['google_adsense_id'] ?? '' }}" placeholder="e.g. ca-pub-1234567890123456 or full script tag">
+                        <div class="small text-secondary mt-1" style="font-size:11px;">Adds AdSense meta &amp; Auto-Ads script in <code>&lt;head&gt;</code>.</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Google Analytics / Tag Manager ID</label>
+                        <input class="form-control" type="text" name="google_analytics_id" value="{{ $settings['google_analytics_id'] ?? '' }}" placeholder="e.g. G-XXXXXXXXXX, GTM-XXXXXXX, or full tag">
+                        <div class="small text-secondary mt-1" style="font-size:11px;">Supports GA4 (<code>G-</code>), GTM (<code>GTM-</code>), or custom snippet.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h5 class="fw-bold mb-1">Custom Header, Body &amp; Footer Tags / Shortcodes</h5>
+                <p class="small text-secondary mb-4">Paste verification meta tags, tracking pixels (Meta/LinkedIn), chat widgets, or custom HTML/JS snippets into specific page sections.</p>
+                <div class="form-group">
+                    <label class="form-label">Header Scripts / Tags (injected before <code>&lt;/head&gt;</code>)</label>
+                    <textarea class="form-control font-monospace" name="header_scripts" rows="4" placeholder="<!-- Custom <meta>, <link>, <script>, or verification tags -->">{{ $settings['header_scripts'] ?? '' }}</textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Body Scripts / Shortcodes (injected right after <code>&lt;body&gt;</code>)</label>
+                    <textarea class="form-control font-monospace" name="body_scripts" rows="4" placeholder="<!-- e.g. Google Tag Manager (noscript) or top-of-body embeds -->">{{ $settings['body_scripts'] ?? '' }}</textarea>
+                </div>
+                <div class="form-group mb-0">
+                    <label class="form-label">Footer Scripts / Tags (injected before <code>&lt;/body&gt;</code>)</label>
+                    <textarea class="form-control font-monospace" name="footer_scripts" rows="4" placeholder="<!-- e.g. Live chat widgets, analytics, or custom footer scripts -->">{{ $settings['footer_scripts'] ?? '' }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 6: SOCIAL MEDIA -->
+        <div class="settings-panel" id="panel-social">
+            <div class="card">
+                <h5 class="fw-bold mb-1">Social Media Links &amp; Icons</h5>
+                <p class="small text-secondary mb-4">Add your official social profile URLs. Active links automatically display as icons in the website footer and Organization SEO schema.</p>
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label class="form-label"><i class="bi bi-facebook text-primary"></i> Facebook URL</label>
+                        <input class="form-control" type="url" name="social_facebook" value="{{ $settings['social_facebook'] ?? '' }}" placeholder="https://facebook.com/totexpo">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label"><i class="bi bi-twitter-x"></i> X (Twitter) URL</label>
+                        <input class="form-control" type="url" name="social_x" value="{{ $settings['social_x'] ?? '' }}" placeholder="https://x.com/totexpo">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label"><i class="bi bi-linkedin text-info"></i> LinkedIn URL</label>
+                        <input class="form-control" type="url" name="social_linkedin" value="{{ $settings['social_linkedin'] ?? '' }}" placeholder="https://linkedin.com/company/totexpo">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label"><i class="bi bi-instagram text-danger"></i> Instagram URL</label>
+                        <input class="form-control" type="url" name="social_instagram" value="{{ $settings['social_instagram'] ?? '' }}" placeholder="https://instagram.com/totexpo">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label"><i class="bi bi-youtube text-danger"></i> YouTube URL</label>
+                        <input class="form-control" type="url" name="social_youtube" value="{{ $settings['social_youtube'] ?? '' }}" placeholder="https://youtube.com/@totexpo">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label"><i class="bi bi-tiktok"></i> TikTok URL</label>
+                        <input class="form-control" type="url" name="social_tiktok" value="{{ $settings['social_tiktok'] ?? '' }}" placeholder="https://tiktok.com/@totexpo">
+                    </div>
+                    <div class="form-group mb-0">
+                        <label class="form-label"><i class="bi bi-whatsapp text-success"></i> WhatsApp Link</label>
+                        <input class="form-control" type="url" name="social_whatsapp" value="{{ $settings['social_whatsapp'] ?? '' }}" placeholder="https://wa.me/2348000000000">
+                    </div>
                 </div>
             </div>
         </div>

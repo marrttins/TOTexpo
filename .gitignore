@@ -28,5 +28,6 @@ Thumbs.db
 *.zip
 /E- TITANS OF TECH.pdf
 /firechat img.jpeg
+/powered by.jpeg
 /public/uploads/*
 !/public/uploads/.gitkeep

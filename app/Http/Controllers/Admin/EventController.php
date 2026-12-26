@@ -94,6 +94,7 @@ class EventController extends Controller
             'description' => ['required', 'string', 'max:10000'],
             'highlights' => ['nullable', 'string', 'max:5000'],
             'value_proposition' => ['nullable', 'string', 'max:5000'],
+            'external_url' => ['nullable', 'string', 'max:255'],
             'accent_color' => ['nullable', 'string', 'max:20'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:6144'],

@@ -93,7 +93,7 @@
                     <h3 style="margin:0 0 12px; color:var(--tot-orange);">Direct Channels</h3>
                     <p style="color:var(--tot-muted); margin:0 0 10px;"><strong>Secretariat Email:</strong> <a href="mailto:{{ $site['support_email'] ?? 'Info@totexpo.com.ng' }}" style="color:var(--tot-blue); text-decoration:underline;">{{ $site['support_email'] ?? 'Info@totexpo.com.ng' }}</a></p>
                     <p style="color:var(--tot-muted); margin:0 0 10px;"><strong>Phone:</strong> {{ $site['support_phone'] ?? '+234 800 TOT EXPO' }}</p>
-                    <p style="color:var(--tot-muted); margin:0 0 10px;"><strong>Producer:</strong> {{ $site['convener_name'] ?? 'TechTV Global Network' }}</p>
+                    <p style="color:var(--tot-muted); margin:0 0 10px;"><strong>Project Coordinator:</strong> {{ $site['convener_name'] ?? 'Don Pedro Aganbi' }}</p>
                     <p style="color:var(--tot-muted); margin:0;"><strong>Venue:</strong> {{ $site['support_address'] ?? 'Oriental Hotel, Lekki, Lagos, Nigeria' }}</p>
                 </div>
 

@@ -1,6 +1,37 @@
 @extends('layouts.app')
 
-@section('title', $event->title . ' | TOTEXPO 2026')
+@section('title', $event->title . ' | TOTEXPO 2027')
+@section('meta_description', $event->summary)
+@section('og_image', $event->image_path)
+
+@push('structured_data')
+<script type="application/ld+json">
+    {!! json_encode([
+        '@context' => 'https://schema.org',
+        '@type' => 'Event',
+        'name' => $event->title,
+        'description' => $event->summary,
+        'startDate' => '2027-07-23T09:00:00+01:00',
+        'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
+        'eventStatus' => 'https://schema.org/EventScheduled',
+        'image' => [asset($event->image_path)],
+        'location' => [
+            '@type' => 'Place',
+            'name' => $event->venue,
+            'address' => [
+                '@type' => 'PostalAddress',
+                'addressLocality' => 'Lagos',
+                'addressCountry' => 'NG',
+            ],
+        ],
+        'organizer' => [
+            '@type' => 'Organization',
+            'name' => 'Titans of Tech Conference & Expo (TOTEXPO)',
+            'url' => url('/'),
+        ],
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+</script>
+@endpush
 
 @section('content')
     <section class="page-banner" style="background: linear-gradient(120deg, rgba(0,39,51,0.92), rgba(31,26,44,0.86)), url('{{ asset($event->image_path) }}') center/cover no-repeat;">
@@ -60,6 +91,11 @@
                 <div style="display:flex; gap:12px; flex-wrap:wrap;">
                     <a href="{{ route('register') }}" class="btn-primary">Register to Attend</a>
                     <a href="{{ route('contact', ['type' => 'sponsorship']) }}" class="btn-outline">Sponsor This Event</a>
+                    @if($event->external_url)
+                        <a href="{{ str_starts_with($event->external_url, 'http') ? $event->external_url : 'https://' . $event->external_url }}" target="_blank" rel="noopener" class="btn-outline">
+                            Visit {{ preg_replace('#^https?://#', '', $event->external_url) }} &rarr;
+                        </a>
+                    @endif
                 </div>
             </div>
 
@@ -69,7 +105,15 @@
                     <div style="font-size:13px; color:var(--tot-muted);">
                         <div style="margin-bottom:8px;"><strong style="color:var(--tot-blue);">Event Track:</strong> {{ $event->category }}</div>
                         <div style="margin-bottom:8px;"><strong style="color:var(--tot-blue);">Schedule:</strong> {{ $event->date_label }} &bull; {{ $event->time_label }}</div>
-                        <div><strong style="color:var(--tot-blue);">Location:</strong> {{ $event->venue }}</div>
+                        <div style="margin-bottom:8px;"><strong style="color:var(--tot-blue);">Location:</strong> {{ $event->venue }}</div>
+                        @if($event->external_url)
+                            <div>
+                                <strong style="color:var(--tot-blue);">Website:</strong>
+                                <a href="{{ str_starts_with($event->external_url, 'http') ? $event->external_url : 'https://' . $event->external_url }}" target="_blank" rel="noopener" style="color:var(--tot-orange); font-weight:600; text-decoration:underline;">
+                                    {{ preg_replace('#^https?://#', '', $event->external_url) }}
+                                </a>
+                            </div>
+                        @endif
                     </div>
                 </div>
             </div>

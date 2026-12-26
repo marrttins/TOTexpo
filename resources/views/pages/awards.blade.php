@@ -16,6 +16,8 @@
                 <span>Evening Gala: 6:00 PM &ndash; 8:00 PM</span>
                 <span>&bull;</span>
                 <span>Venue: Grand Ballroom, {{ $site['event_venue'] ?? 'Oriental Hotel, Lekki, Lagos' }}</span>
+                <span>&bull;</span>
+                <span>Official Website: <a href="https://www.titansoftechawards.com" target="_blank" rel="noopener noreferrer" style="color:#ffffff; text-decoration:underline;">www.titansoftechawards.com</a></span>
             </div>
         </div>
     </section>
@@ -54,6 +56,7 @@
                     <a href="{{ route('register', ['tier' => 'awards_gala']) }}" class="btn-primary">Reserve Gala Seat</a>
                     <a href="{{ route('contact', ['type' => 'awards']) }}" class="btn-outline">Submit a Nomination</a>
                     <a href="{{ route('events.show', 'tot-africa-awards') }}" class="btn-outline">Full TOTA Details</a>
+                    <a href="https://www.titansoftechawards.com" target="_blank" rel="noopener noreferrer" class="btn-outline">Visit www.titansoftechawards.com</a>
                 </div>
             </div>
         </div>

@@ -20,6 +20,7 @@ class TotEvent extends Model
         'description',
         'highlights',
         'value_proposition',
+        'external_url',
         'accent_color',
         'sort_order',
     ];

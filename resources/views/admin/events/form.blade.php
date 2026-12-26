@@ -73,6 +73,11 @@
                 <textarea class="form-control" name="value_proposition" rows="3">{{ old('value_proposition', $event->value_proposition) }}</textarea>
             </div>
 
+            <div class="form-group">
+                <label class="form-label">External Event Website URL (Optional)</label>
+                <input class="form-control" type="text" name="external_url" value="{{ old('external_url', $event->external_url) }}" placeholder="e.g. https://www.titansoftechawards.com">
+            </div>
+
             <div class="grid-2">
                 <div class="form-group">
                     <label class="form-label">Main Event Image (JPG, PNG, WEBP)</label>

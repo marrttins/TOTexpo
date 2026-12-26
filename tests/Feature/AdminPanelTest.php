@@ -365,4 +365,34 @@ class AdminPanelTest extends TestCase
             'password_confirmation' => 'NewPass@2027',
         ])->assertRedirect('/admin/profile')->assertSessionHas('success');
     }
+
+    public function test_admin_can_save_tags_scripts_and_social_links(): void
+    {
+        $admin = User::where('email', 'admin@totexpo.com.ng')->first();
+
+        $this->actingAs($admin)->post('/admin/settings', [
+            'google_site_verification' => 'verify-token-2027',
+            'google_adsense_id' => 'ca-pub-9876543210987654',
+            'google_analytics_id' => 'G-TOTEXPO27',
+            'header_scripts' => '<meta name="custom-head-tag" content="tot-head">',
+            'body_scripts' => '<div id="custom-body-tag" data-active="1"></div>',
+            'footer_scripts' => '<script>window.__totFooterTag = true;</script>',
+            'social_facebook' => 'https://facebook.com/totexpo2027',
+            'social_x' => 'https://x.com/totexpo2027',
+            'social_linkedin' => 'https://linkedin.com/company/totexpo2027',
+        ])->assertRedirect('/admin/settings')->assertSessionHas('success');
+
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee('<meta name="google-site-verification" content="verify-token-2027">', false)
+            ->assertSee('<meta name="google-adsense-account" content="ca-pub-9876543210987654">', false)
+            ->assertSee('adsbygoogle.js?client=ca-pub-9876543210987654', false)
+            ->assertSee('G-TOTEXPO27', false)
+            ->assertSee('<meta name="custom-head-tag" content="tot-head">', false)
+            ->assertSee('<div id="custom-body-tag" data-active="1"></div>', false)
+            ->assertSee('window.__totFooterTag = true;', false)
+            ->assertSee('https://facebook.com/totexpo2027', false)
+            ->assertSee('https://x.com/totexpo2027', false)
+            ->assertSee('https://linkedin.com/company/totexpo2027', false);
+    }
 }

@@ -59,7 +59,35 @@ class ConferenceSiteTest extends TestCase
 
         $this->get('/awards')
             ->assertSee('July 23, 2027')
-            ->assertSee('23rd Edition');
+            ->assertSee('23rd Edition')
+            ->assertSee('www.titansoftechawards.com');
+
+        $this->get('/about')
+            ->assertSee('The Gateway to the Global Technology Future.')
+            ->assertSee('Project Coordinator')
+            ->assertSee('WHY TITANS OF TECH?')
+            ->assertSee('Global Technology Partnerships');
+
+        $this->get('/events/tot-africa-awards')
+            ->assertSee('www.titansoftechawards.com');
+
+        $this->get('/contact')
+            ->assertSee('Project Coordinator:');
+
+        $this->get('/')
+            ->assertSee('rel="canonical"', false)
+            ->assertSee('application/ld+json', false)
+            ->assertSee('FAQPage', false);
+
+        $this->get('/sitemap.xml')
+            ->assertStatus(200)
+            ->assertSee('<urlset', false)
+            ->assertSee('executive-fireside-chat');
+
+        $this->get('/llms.txt')
+            ->assertStatus(200)
+            ->assertSee('Titans of Tech Conference & Expo (TOTEXPO 2027)', false)
+            ->assertSee('Digital Sovereignty');
     }
 
     public function test_registration_persists_to_database(): void

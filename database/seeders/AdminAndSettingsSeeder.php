@@ -30,6 +30,7 @@ class AdminAndSettingsSeeder extends Seeder
             ['key' => 'logo_path', 'value' => 'images/logos/totce-logo.png', 'group' => 'images'],
             ['key' => 'favicon_path', 'value' => 'images/logos/totce-logo.png', 'group' => 'images'],
             ['key' => 'techtv_logo_path', 'value' => 'images/logos/techtv-logo.jpg', 'group' => 'images'],
+            ['key' => 'powered_by_logo_path', 'value' => 'images/logos/powered-by.jpeg', 'group' => 'images'],
 
             // SEO
             ['key' => 'meta_title', 'value' => 'Welcome to Titans of Tech Conference & Expo 2027 | Digital Sovereignty', 'group' => 'seo'],
@@ -39,13 +40,13 @@ class AdminAndSettingsSeeder extends Seeder
             // Event & Hero
             ['key' => 'event_edition', 'value' => 'Titans of Tech Conference & Expo 2027', 'group' => 'event'],
             ['key' => 'event_date', 'value' => 'July 23, 2027', 'group' => 'event'],
-            ['key' => 'event_time', 'value' => '9:00pm', 'group' => 'event'],
-            ['key' => 'event_countdown_iso', 'value' => '2027-07-23T21:00:00+01:00', 'group' => 'event'],
+            ['key' => 'event_time', 'value' => '9:00 AM', 'group' => 'event'],
+            ['key' => 'event_countdown_iso', 'value' => '2027-07-23T09:00:00+01:00', 'group' => 'event'],
             ['key' => 'event_venue', 'value' => 'Oriental Hotel, Lekki, Lagos', 'group' => 'event'],
-            ['key' => 'convener_name', 'value' => 'Don Pedro Aganbi • TechTV', 'group' => 'event'],
+            ['key' => 'convener_name', 'value' => 'Don Pedro Aganbi', 'group' => 'event'],
             ['key' => 'hero_title_highlight', 'value' => 'DIGITAL SOVEREIGNTY', 'group' => 'event'],
             ['key' => 'hero_title_rest', 'value' => '', 'group' => 'event'],
-            ['key' => 'hero_description', 'value' => 'The Titans of Tech Conference & Expo (TOTCE) brings together builders, telecom operators, policymakers, and enterprise leaders across AI, broadband infrastructure, cybersecurity, and digital finance.', 'group' => 'event'],
+            ['key' => 'hero_description', 'value' => 'The Titans of Tech Conference & Expo is an established African technology platform bringing together global technology leaders, policymakers, innovators, investors, telecom operators and enterprise executives to explore the future of digital infrastructure, artificial intelligence, cybersecurity, digital finance and technological innovation.', 'group' => 'event'],
 
             // Images
             ['key' => 'hero_banner_path', 'value' => 'images/banners/shift-1.jpeg', 'group' => 'images'],
@@ -60,11 +61,11 @@ class AdminAndSettingsSeeder extends Seeder
             ['key' => 'support_email', 'value' => 'Info@totexpo.com.ng', 'group' => 'support'],
             ['key' => 'support_phone', 'value' => '+234 800 TOT EXPO', 'group' => 'support'],
             ['key' => 'support_address', 'value' => 'Oriental Hotel, Lekki-Epe Expressway, Victoria Island, Lagos, Nigeria', 'group' => 'support'],
-            ['key' => 'footer_about', 'value' => "Nigeria's premier gathering for digital economy policymakers, telecom operators, AI innovators, cybersecurity leaders, and enterprise builders. Convened by Don Pedro Aganbi & TechTV Global Network.", 'group' => 'support'],
+            ['key' => 'footer_about', 'value' => "Nigeria's premier gathering for digital economy policymakers, telecom operators, AI innovators, cybersecurity leaders, and enterprise builders. Project Coordinator: Don Pedro Aganbi.", 'group' => 'support'],
         ];
 
         foreach ($defaults as $item) {
-            SiteSetting::updateOrCreate(
+            SiteSetting::firstOrCreate(
                 ['key' => $item['key']],
                 ['value' => $item['value'], 'group' => $item['group']]
             );
