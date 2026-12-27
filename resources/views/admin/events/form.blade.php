@@ -85,12 +85,17 @@
                         <img src="{{ asset($event->image_path) }}" alt="" style="height:90px; border-radius:8px; display:block; margin-bottom:8px;">
                     @endif
                     <input class="form-control" type="file" name="image" accept=".jpg,.jpeg,.png,.webp">
+                    <div style="font-size:12px; color:var(--muted); margin-top:6px;">
+                        Recommended size: <strong>1200 &times; 675 px</strong> (16:9 landscape, max 6 MB) &mdash; fits event cards &amp; page banner cleanly.
+                    </div>
                 </div>
 
                 <div class="form-group">
                     <label class="form-label">Add Gallery Images (JPG, PNG, WEBP)</label>
                     <input class="form-control" type="file" name="gallery_images[]" accept=".jpg,.jpeg,.png,.webp" multiple>
-                    <div style="font-size:12px; color:var(--muted); margin-top:6px;">Upload one or more additional photos for this event's gallery section.</div>
+                    <div style="font-size:12px; color:var(--muted); margin-top:6px;">
+                        Recommended size: <strong>1200 &times; 800 px</strong> (3:2 landscape, max 6 MB each). Upload one or more additional photos for this event's gallery section.
+                    </div>
                 </div>
             </div>
 

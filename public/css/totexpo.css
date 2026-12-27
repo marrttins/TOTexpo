@@ -573,6 +573,41 @@ a {
     .page-banner {
         padding: 54px 0 44px;
     }
+
+    main,
+    main .section,
+    main .page-banner,
+    main .section-header,
+    main .section-header.center,
+    main .card,
+    main .tp-hero,
+    main .tp-mid-banner,
+    main .tp-section-light,
+    main .tp-section-tint,
+    main .tp-section-navy,
+    main .tp-sub,
+    main .tp-hero-sub,
+    .site-footer {
+        text-align: left !important;
+    }
+
+    main .section-header.center,
+    main .tp-sub,
+    main .tp-hero-sub {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+
+    html body p,
+    html body main p,
+    html body main .tp-hero-sub,
+    html body main .tp-sub,
+    html body main .section-desc,
+    html body .site-footer p {
+        text-align: justify !important;
+        text-justify: inter-word !important;
+        text-align-last: left;
+    }
 }
 
 @media (max-width: 640px) {

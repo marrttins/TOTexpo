@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\SessionController;
 use App\Http\Controllers\Admin\SiteSettingController;
 use App\Http\Controllers\Admin\SpeakerController;
 use App\Http\Controllers\Admin\SponsorController;
+use App\Http\Controllers\Admin\VideoController;
 use App\Http\Controllers\ConferenceController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -67,6 +68,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/gallery/categories', [GalleryController::class, 'storeCategory'])->name('gallery.categories.store');
         Route::put('/gallery/categories/{category}', [GalleryController::class, 'updateCategory'])->name('gallery.categories.update');
         Route::delete('/gallery/categories/{category}', [GalleryController::class, 'destroyCategory'])->name('gallery.categories.destroy');
+
+        Route::get('/videos', [VideoController::class, 'index'])->name('videos.index');
+        Route::post('/videos', [VideoController::class, 'store'])->name('videos.store');
+        Route::delete('/videos/{video}', [VideoController::class, 'destroy'])->name('videos.destroy');
 
         Route::get('/registrations', [RegistrationController::class, 'index'])->name('registrations.index');
         Route::get('/registrations/export', [RegistrationController::class, 'exportCsv'])->name('registrations.export');

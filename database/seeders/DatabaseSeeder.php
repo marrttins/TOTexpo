@@ -12,6 +12,7 @@ class DatabaseSeeder extends Seeder
             ConferenceSeeder::class,
             AdminAndSettingsSeeder::class,
             TotEventSeeder::class,
+            EventVideoSeeder::class,
         ]);
     }
 }

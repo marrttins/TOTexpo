@@ -264,6 +264,7 @@
 
         .tp-click-next {
             margin-top: 38px;
+            text-align: center !important;
             animation: tpBounce 2s infinite;
         }
 
@@ -326,17 +327,40 @@
         }
 
         .tp-heading {
+            position: relative;
             font-family: 'Montserrat', sans-serif;
             font-size: clamp(24px, 3.2vw, 36px);
             font-weight: 900;
             text-transform: uppercase;
             letter-spacing: 0.02em;
-            margin: 0 0 10px;
+            margin: 0 0 14px;
             color: var(--tp-navy);
+            transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                        letter-spacing 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .tp-heading::after {
+            content: '';
+            display: block;
+            width: 64px;
+            height: 4px;
+            margin-top: 10px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--tp-orange) 0%, var(--tp-yellow) 100%);
+            transform: scaleX(0);
+            transform-origin: left center;
+            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.18s;
         }
 
         .tp-section-navy .tp-heading {
             color: #fff;
+        }
+
+        .tp-section-navy[style*="text-align:center"] .tp-heading::after {
+            margin-left: auto;
+            margin-right: auto;
+            transform-origin: center;
         }
 
         .tp-sub {
@@ -344,6 +368,47 @@
             font-size: 16px;
             max-width: 680px;
             margin: 0 0 38px;
+            transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.12s,
+                        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
+        }
+
+        /* Hero Header Entrance Effects */
+        .tp-hero-head {
+            animation: heroHeaderEnter 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .tp-hero-sub {
+            animation: heroFadeUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+        }
+
+        .tp-banner-tagline {
+            animation: heroFadeUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both;
+        }
+
+        .tp-hero-actions {
+            animation: heroFadeUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.38s both;
+        }
+
+        @keyframes heroHeaderEnter {
+            from {
+                opacity: 0;
+                transform: translateY(22px) scale(0.985);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes heroFadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .tp-section-navy .tp-sub {
@@ -416,6 +481,41 @@
 
         .map-pin:hover circle.pin-dot {
             r: 9;
+        }
+
+        .country-route {
+            stroke: rgba(250, 204, 21, 0.55);
+            stroke-width: 1.8;
+            stroke-dasharray: 5 5;
+            fill: none;
+            transition: stroke 0.25s ease, stroke-width 0.25s ease, opacity 0.25s ease;
+            animation: routeFlow 1.6s linear infinite;
+        }
+
+        .country-route.active {
+            stroke: #F97316;
+            stroke-width: 3;
+            opacity: 1;
+        }
+
+        .country-route.dimmed {
+            opacity: 0.25;
+        }
+
+        @keyframes routeFlow {
+            from { stroke-dashoffset: 20; }
+            to { stroke-dashoffset: 0; }
+        }
+
+        .nigeria-pulse {
+            transform-origin: 158px 186px;
+            animation: hubPulse 2.2s ease-out infinite;
+        }
+
+        @keyframes hubPulse {
+            0% { transform: scale(0.9); opacity: 0.7; }
+            70% { transform: scale(1.45); opacity: 0; }
+            100% { transform: scale(1.45); opacity: 0; }
         }
 
         /* 2. Our Industries */
@@ -626,6 +726,44 @@
             transform: translateY(0);
         }
 
+        .reveal-section:not(.is-visible) .tp-heading {
+            opacity: 0;
+            transform: translateY(18px);
+            letter-spacing: 0.06em;
+        }
+
+        .reveal-section:not(.is-visible) .tp-sub {
+            opacity: 0;
+            transform: translateY(14px);
+        }
+
+        .reveal-section.is-visible .tp-heading,
+        .reveal-section.is-visible .tp-sub {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-section.is-visible .tp-heading::after {
+            transform: scaleX(1);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .tp-hero-head,
+            .tp-hero-sub,
+            .tp-banner-tagline,
+            .tp-hero-actions,
+            .reveal-section,
+            .reveal-item,
+            .tp-heading,
+            .tp-heading::after,
+            .tp-sub {
+                animation: none !important;
+                transition: none !important;
+                opacity: 1 !important;
+                transform: none !important;
+            }
+        }
+
         .reveal-item {
             opacity: 0;
             transform: translateY(22px);
@@ -658,11 +796,35 @@
             .tp-hero {
                 min-height: auto;
                 padding: 54px 0 46px;
+                text-align: left;
+            }
+
+            .tp-hero-head {
+                text-align: center !important;
+            }
+
+            .tp-theme-label {
+                margin-bottom: 0 !important;
+                text-align: center !important;
+            }
+
+            .tp-constellation-wrap {
+                display: inline-block;
+                padding: 2px 10px;
+                margin: 0 auto 10px;
+                text-align: center !important;
             }
 
             .tp-hero-title {
                 font-size: clamp(22px, 6.8vw, 38px);
                 letter-spacing: 0.1em;
+                margin-top: 0;
+                line-height: 1.08;
+                text-align: center !important;
+            }
+
+            .tp-hero-actions {
+                justify-content: flex-start;
             }
 
             .tp-banner-tagline {
@@ -724,37 +886,39 @@
     <section class="tp-hero">
         <div class="container">
             <div class="tp-mid-banner">
-                <div
-                    style="display:inline-block; background:#FACC15; color:#07193D; font-family:'Montserrat',sans-serif; font-size:13px; font-weight:800; text-transform:uppercase; letter-spacing:0.12em; padding:8px 22px; border-radius:4px; margin-bottom:12px;">
-                    TITANS OF TECH CONFERENCE &amp; EXPO 2027
-                </div>
+                <div class="tp-hero-head" style="text-align:center;">
+                    <div
+                        style="display:inline-block; background:#FACC15; color:#07193D; font-family:'Montserrat',sans-serif; font-size:13px; font-weight:800; text-transform:uppercase; letter-spacing:0.12em; padding:8px 22px; border-radius:4px; margin-bottom:12px;">
+                        TITANS OF TECH CONFERENCE &amp; EXPO 2027
+                    </div>
 
-                <div style="font-family:'Montserrat',sans-serif; font-size:clamp(16px, 2vw, 22px); font-weight:700; color:#FACC15; letter-spacing:0.06em; margin-bottom:14px;">
-                    The Gateway to the Global Technology Future.
-                </div>
+                    <div style="font-family:'Montserrat',sans-serif; font-size:clamp(16px, 2vw, 22px); font-weight:700; color:#FACC15; letter-spacing:0.06em; margin-bottom:14px;">
+                        The Gateway to the Global Technology Future.
+                    </div>
 
-                <div style="font-size:12px; font-weight:800; letter-spacing:0.22em; text-transform:uppercase; color:#E2E8F0; margin-bottom:4px;">
-                    THEME:
-                </div>
+                    <div class="tp-theme-label" style="font-size:12px; font-weight:800; letter-spacing:0.22em; text-transform:uppercase; color:#E2E8F0; margin-bottom:4px;">
+                        THEME:
+                    </div>
 
-                <div class="tp-constellation-wrap">
-                    <svg class="tp-constellation-svg" viewBox="0 0 860 150" preserveAspectRatio="none" aria-hidden="true">
-                        <polyline points="40,42 150,108 265,34 395,112 520,38 645,108 790,42" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.5"/>
-                        <polyline points="150,108 310,115 520,38 690,34" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
-                        <circle cx="40" cy="42" r="3" fill="#fff"/>
-                        <circle cx="150" cy="108" r="3" fill="#fff"/>
-                        <circle cx="265" cy="34" r="3" fill="#fff"/>
-                        <circle cx="395" cy="112" r="3" fill="#fff"/>
-                        <circle cx="520" cy="38" r="3" fill="#fff"/>
-                        <circle cx="645" cy="108" r="3" fill="#fff"/>
-                        <circle cx="790" cy="42" r="3" fill="#fff"/>
-                    </svg>
-                    <h1 class="tp-hero-title">
-                        <span>{{ $site['hero_title_highlight'] ?? 'DIGITAL SOVEREIGNTY' }}</span>
-                        @if(!empty($site['hero_title_rest']))
-                            {{ $site['hero_title_rest'] }}
-                        @endif
-                    </h1>
+                    <div class="tp-constellation-wrap">
+                        <svg class="tp-constellation-svg" viewBox="0 0 860 150" preserveAspectRatio="none" aria-hidden="true">
+                            <polyline points="40,42 150,108 265,34 395,112 520,38 645,108 790,42" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.5"/>
+                            <polyline points="150,108 310,115 520,38 690,34" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+                            <circle cx="40" cy="42" r="3" fill="#fff"/>
+                            <circle cx="150" cy="108" r="3" fill="#fff"/>
+                            <circle cx="265" cy="34" r="3" fill="#fff"/>
+                            <circle cx="395" cy="112" r="3" fill="#fff"/>
+                            <circle cx="520" cy="38" r="3" fill="#fff"/>
+                            <circle cx="645" cy="108" r="3" fill="#fff"/>
+                            <circle cx="790" cy="42" r="3" fill="#fff"/>
+                        </svg>
+                        <h1 class="tp-hero-title">
+                            <span>{{ $site['hero_title_highlight'] ?? 'DIGITAL SOVEREIGNTY' }}</span>
+                            @if(!empty($site['hero_title_rest']))
+                                {{ $site['hero_title_rest'] }}
+                            @endif
+                        </h1>
+                    </div>
                 </div>
 
                 <p class="tp-hero-sub">
@@ -794,10 +958,13 @@
                     <span
                         style="display:inline-block; background:#FACC15; color:#07193D; font-family:'Montserrat',sans-serif; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.1em; padding:5px 14px; border-radius:999px; margin-bottom:14px;">2027
                         Theme Narrative</span>
-                    <h2 class="tp-heading" style="margin-bottom:18px;">PROLOGUE:<br> DIGITAL SOVEREIGNTY</h2>
+                    <h2 class="tp-heading" style="margin-bottom:18px;">
+                        <span style="display:block; font-size:clamp(14px, 1.5vw, 18px); font-weight:800; letter-spacing:0.14em; color:var(--tp-orange); margin-bottom:4px;">PROLOGUE:</span>
+                        DIGITAL SOVEREIGNTY
+                    </h2>
 
                     <div
-                        style="display:flex; flex-direction:column; gap:14px; color:var(--tp-ink); font-size:15.5px; line-height:1.7;">
+                        style="display:flex; flex-direction:column; gap:14px; color:var(--tp-ink); font-size:15.5px; line-height:1.7; text-align:justify; text-justify:inter-word;">
                         <p style="margin:0;">
                             The world is entering a defining era in which digital infrastructure, data ownership,
                             technological independence and cybersecurity are becoming critical determinants of national
@@ -863,6 +1030,35 @@
                             style="padding:10px 22px; font-size:14px;">Register Now</a>
                     </div>
                 </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- WHY TITANS OF TECH? -->
+    <section class="tp-section-light reveal-section" id="why-totexpo" style="border-bottom:1px solid #E2E8F0;">
+        <div class="container">
+            <h2 class="tp-heading">WHY TITANS OF TECH?</h2>
+
+            <div class="grid-3" style="gap:20px;">
+                @php
+                    $whyReasons = [
+                        ['num' => '1', 'title' => 'Global Technology Partnerships', 'desc' => 'Connect with international technology companies, industry leaders and strategic partners.'],
+                        ['num' => '2', 'title' => "Access to Africa's Digital Economy", 'desc' => "Explore emerging markets, business opportunities and Africa's expanding technology ecosystem."],
+                        ['num' => '3', 'title' => 'Strategic Investment Opportunities', 'desc' => 'Discover investment prospects, innovative ventures and opportunities for business expansion.'],
+                        ['num' => '4', 'title' => 'Executive Networking', 'desc' => 'Engage with CEOs, policymakers, investors, entrepreneurs and influential industry stakeholders.'],
+                        ['num' => '5', 'title' => 'Technology Exhibition & Product Showcase', 'desc' => 'Demonstrate innovations, launch solutions and showcase products to a diverse business audience.'],
+                        ['num' => '6', 'title' => 'Policy & Regulatory Engagement', 'desc' => 'Engage with regulators, policymakers and institutional leaders shaping the digital economy.'],
+                    ];
+                @endphp
+                @foreach($whyReasons as $reason)
+                    <div class="industry-card" style="padding:24px;">
+                        <div style="display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:8px; background:#0A2558; color:#FACC15; font-family:'Montserrat',sans-serif; font-weight:900; font-size:15px; margin-bottom:14px;">
+                            {{ $reason['num'] }}
+                        </div>
+                        <h3 style="margin:0 0 8px; font-size:18px; color:var(--tp-navy);">{{ $reason['title'] }}</h3>
+                        <p style="margin:0; font-size:14px; color:var(--tp-slate); line-height:1.6;">{{ $reason['desc'] }}</p>
+                    </div>
+                @endforeach
             </div>
         </div>
     </section>
@@ -951,7 +1147,15 @@
                         Interactive Africa Footprint</div>
                     <svg viewBox="0 0 420 440"
                         style="width:100%; max-width:340px; height:auto; display:block; margin:0 auto;"
-                        aria-label="Map of Africa showing Nigeria, Ghana, Kenya, South Africa, Rwanda, and Egypt">
+                        aria-label="Interactive map of Africa with each country pointing to Nigeria">
+                        <defs>
+                            <marker id="arrowToNigeria" viewBox="0 0 10 10" refX="16" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#FACC15" />
+                            </marker>
+                            <marker id="arrowToNigeriaActive" viewBox="0 0 10 10" refX="15" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                                <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#F97316" />
+                            </marker>
+                        </defs>
                         <!-- Stylized Africa Continent Silhouette -->
                         <path
                             d="M122,42 L188,36 L248,54 L288,82 L316,138 L368,162 L354,218 L320,262 L292,318 L256,374 L222,402 L192,390 L176,340 L166,282 L144,238 L94,212 L52,186 L44,132 L74,78 Z"
@@ -959,21 +1163,22 @@
                         <!-- Madagascar -->
                         <path d="M332,296 L350,286 L346,336 L326,344 Z" fill="#0A2558" stroke="#FACC15" stroke-width="2" />
 
-                        <!-- Connection Lines from Nigeria -->
-                        <g stroke="rgba(250,204,21,0.55)" stroke-width="1.5" stroke-dasharray="4 4">
-                            <line x1="158" y1="186" x2="124" y2="192" />
-                            <line x1="158" y1="186" x2="294" y2="218" />
-                            <line x1="158" y1="186" x2="232" y2="364" />
-                            <line x1="158" y1="186" x2="256" y2="228" />
-                            <line x1="158" y1="186" x2="262" y2="74" />
+                        <!-- Directional Connection Arrows: Each Country Pointing TO Nigeria (158, 186) -->
+                        <g>
+                            <line id="route-ghana" class="country-route" x1="122" y1="192" x2="158" y2="186" marker-end="url(#arrowToNigeria)" />
+                            <line id="route-kenya" class="country-route" x1="294" y1="218" x2="158" y2="186" marker-end="url(#arrowToNigeria)" />
+                            <line id="route-south-africa" class="country-route" x1="232" y1="364" x2="158" y2="186" marker-end="url(#arrowToNigeria)" />
+                            <line id="route-rwanda" class="country-route" x1="256" y1="228" x2="158" y2="186" marker-end="url(#arrowToNigeria)" />
+                            <line id="route-egypt" class="country-route" x1="262" y1="74" x2="158" y2="186" marker-end="url(#arrowToNigeria)" />
                         </g>
 
                         <!-- Country Pins -->
                         <g class="map-pin" id="pin-nigeria"
                             onclick="selectCountry('nigeria', 'Nigeria', 'Lagos (Oriental Hotel)', 'Home of TOTEXPO 2027, NCC, NITDA, NIMC, broadband & AI policy leadership.')">
+                            <circle class="nigeria-pulse" cx="158" cy="186" r="18" fill="none" stroke="#F97316" stroke-width="2" />
                             <circle cx="158" cy="186" r="14" fill="rgba(249,115,22,0.32)" />
                             <circle class="pin-dot" cx="158" cy="186" r="8" fill="#F97316" stroke="#fff" stroke-width="2" />
-                            <text x="158" y="168" fill="#FACC15" font-size="11" font-weight="800"
+                            <text x="158" y="166" fill="#FACC15" font-size="11" font-weight="800"
                                 text-anchor="middle">Nigeria</text>
                         </g>
                         <g class="map-pin" id="pin-ghana"
@@ -1088,36 +1293,6 @@
         </div>
     </section>
 
-    <!-- WHY TITANS OF TECH? -->
-    <section class="tp-section-light reveal-section" id="why-totexpo" style="border-bottom:1px solid #E2E8F0;">
-        <div class="container">
-            <h2 class="tp-heading">WHY TITANS OF TECH?</h2>
-            
-
-            <div class="grid-3" style="gap:20px;">
-                @php
-                    $whyReasons = [
-                        ['num' => '1', 'title' => 'Global Technology Partnerships', 'desc' => 'Connect with international technology companies, industry leaders and strategic partners.'],
-                        ['num' => '2', 'title' => "Access to Africa's Digital Economy", 'desc' => "Explore emerging markets, business opportunities and Africa's expanding technology ecosystem."],
-                        ['num' => '3', 'title' => 'Strategic Investment Opportunities', 'desc' => 'Discover investment prospects, innovative ventures and opportunities for business expansion.'],
-                        ['num' => '4', 'title' => 'Executive Networking', 'desc' => 'Engage with CEOs, policymakers, investors, entrepreneurs and influential industry stakeholders.'],
-                        ['num' => '5', 'title' => 'Technology Exhibition & Product Showcase', 'desc' => 'Demonstrate innovations, launch solutions and showcase products to a diverse business audience.'],
-                        ['num' => '6', 'title' => 'Policy & Regulatory Engagement', 'desc' => 'Engage with regulators, policymakers and institutional leaders shaping the digital economy.'],
-                    ];
-                @endphp
-                @foreach($whyReasons as $reason)
-                    <div class="industry-card" style="padding:24px;">
-                        <div style="display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:8px; background:#0A2558; color:#FACC15; font-family:'Montserrat',sans-serif; font-weight:900; font-size:15px; margin-bottom:14px;">
-                            {{ $reason['num'] }}
-                        </div>
-                        <h3 style="margin:0 0 8px; font-size:18px; color:var(--tp-navy);">{{ $reason['title'] }}</h3>
-                        <p style="margin:0; font-size:14px; color:var(--tp-slate); line-height:1.6;">{{ $reason['desc'] }}</p>
-                    </div>
-                @endforeach
-            </div>
-        </div>
-    </section>
-
     <!-- 3. OUR EVENTS (Clickable TOTEXPO Events -> /events/{slug}) -->
     <section class="tp-section-light reveal-section" id="our-events">
         <div class="container">
@@ -1158,6 +1333,41 @@
             </div>
         </div>
     </section>
+
+    @if(isset($videos) && $videos->count())
+        <!-- PROGRAMS & EVENT VIDEOS -->
+        <section class="tp-section-tint reveal-section" id="previous-videos" style="border-top:1px solid #E2E8F0;">
+            <div class="container">
+                <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px; margin-bottom:28px;">
+                    <div>
+                        <h2 class="tp-heading" style="margin-bottom:8px;">PROGRAMS &amp; EVENT VIDEOS</h2>
+                        <p class="tp-sub" style="margin-bottom:0;">Watch highlights, keynotes, and memorable moments from past Titans of Tech conferences and awards.</p>
+                    </div>
+                    <a href="{{ route('gallery') }}#videos" class="btn-outline" style="color:var(--tp-navy); border-color:var(--tp-navy);">View All Videos &amp; Photos</a>
+                </div>
+
+                <div class="grid-2" style="gap:24px;">
+                    @foreach($videos as $video)
+                        <div class="card reveal-item" style="padding:16px; background:#ffffff; border:1px solid #E2E8F0;">
+                            <div style="position:relative; padding-bottom:56.25%; height:0; overflow:hidden; border-radius:10px; background:#07193D; margin-bottom:14px;">
+                                <iframe
+                                    src="https://www.youtube.com/embed/{{ $video->youtube_id }}"
+                                    title="{{ $video->title }}"
+                                    style="position:absolute; top:0; left:0; width:100%; height:100%; border:0;"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                    allowfullscreen
+                                    loading="lazy"></iframe>
+                            </div>
+                            <span style="display:inline-block; background:#fff7ed; border:1px solid var(--tp-orange); color:var(--tp-orange); padding:3px 10px; border-radius:999px; font-size:11px; font-weight:700; margin-bottom:6px;">
+                                {{ $video->category }}
+                            </span>
+                            <h3 style="margin:0; font-size:17px; color:var(--tp-navy);">{{ $video->title }}</h3>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
 
     <!-- ABOUT US / IMPACT STATS BAR (Animated Count-Up) -->
     <section class="tp-section-navy reveal-section" id="about-stats">
@@ -1304,7 +1514,7 @@
 @push('scripts')
     <script>
         function selectCountry(id, name, city, focus) {
-            document.querySelectorAll('.country-card').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.country-card[data-country]').forEach(el => el.classList.remove('active'));
             const card = document.querySelector('.country-card[data-country="' + id + '"]');
             if (card) card.classList.add('active');
 
@@ -1312,13 +1522,34 @@
                 el.setAttribute('fill', '#FACC15');
                 el.setAttribute('r', '6');
             });
+            const nigeriaPin = document.querySelector('#pin-nigeria circle.pin-dot');
+            if (nigeriaPin) {
+                nigeriaPin.setAttribute('fill', '#F97316');
+                nigeriaPin.setAttribute('r', '8');
+            }
             const activePin = document.querySelector('#pin-' + id + ' circle.pin-dot');
             if (activePin) {
                 activePin.setAttribute('fill', '#F97316');
                 activePin.setAttribute('r', '8');
             }
 
-            document.getElementById('mapCountryTitle').innerHTML = name + ' &mdash; ' + city;
+            document.querySelectorAll('.country-route').forEach(route => {
+                route.classList.remove('active', 'dimmed');
+                route.setAttribute('marker-end', 'url(#arrowToNigeria)');
+                if (id !== 'nigeria') {
+                    if (route.id === 'route-' + id) {
+                        route.classList.add('active');
+                        route.setAttribute('marker-end', 'url(#arrowToNigeriaActive)');
+                    } else {
+                        route.classList.add('dimmed');
+                    }
+                }
+            });
+
+            const routeLabel = id === 'nigeria'
+                ? name + ' &mdash; ' + city + ' (Destination Hub)'
+                : name + ' (' + city + ') &rarr; Nigeria (Lagos)';
+            document.getElementById('mapCountryTitle').innerHTML = routeLabel;
             document.getElementById('mapCountryDesc').textContent = focus;
         }
 

@@ -6,6 +6,7 @@ use App\Mail\InquiryConfirmationMail;
 use App\Mail\RegistrationConfirmationMail;
 use App\Models\AwardCategory;
 use App\Models\ConferenceSession;
+use App\Models\EventVideo;
 use App\Models\GalleryCategory;
 use App\Models\GalleryItem;
 use App\Models\Inquiry;
@@ -17,6 +18,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class ConferenceController extends Controller
@@ -28,8 +30,11 @@ class ConferenceController extends Controller
         $sessions = ConferenceSession::orderBy('sort_order')->take(4)->get();
         $awards = AwardCategory::orderBy('sort_order')->take(3)->get();
         $events = TotEvent::orderBy('sort_order')->get();
+        $videos = Schema::hasTable('event_videos')
+            ? EventVideo::orderBy('sort_order')->latest()->get()
+            : collect();
 
-        return view('pages.home', compact('featuredSpeakers', 'sponsors', 'sessions', 'awards', 'events'));
+        return view('pages.home', compact('featuredSpeakers', 'sponsors', 'sessions', 'awards', 'events', 'videos'));
     }
 
     public function eventShow(string $slug)
@@ -108,8 +113,11 @@ class ConferenceController extends Controller
         }
 
         $photos = $query->get();
+        $videos = Schema::hasTable('event_videos')
+            ? EventVideo::orderBy('sort_order')->latest()->get()
+            : collect();
 
-        return view('pages.gallery', compact('photos', 'categories', 'selectedCategory'));
+        return view('pages.gallery', compact('photos', 'categories', 'selectedCategory', 'videos'));
     }
 
     public function registerForm(Request $request)

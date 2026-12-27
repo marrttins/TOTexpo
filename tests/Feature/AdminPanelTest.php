@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Mail\BroadcastMail;
+use App\Models\EventVideo;
 use App\Models\GalleryCategory;
 use App\Models\Registration;
 use App\Models\Speaker;
@@ -394,5 +395,49 @@ class AdminPanelTest extends TestCase
             ->assertSee('https://facebook.com/totexpo2027', false)
             ->assertSee('https://x.com/totexpo2027', false)
             ->assertSee('https://linkedin.com/company/totexpo2027', false);
+    }
+
+    public function test_admin_can_add_and_delete_event_videos_and_public_pages_display_them(): void
+    {
+        $this->seed(\Database\Seeders\EventVideoSeeder::class);
+
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee('https://www.youtube.com/embed/j8vnhJpYDs0', false)
+            ->assertSee('https://www.youtube.com/embed/ywaNOXeKuyE', false)
+            ->assertSee('https://www.youtube.com/embed/UTjHhIazcwA', false)
+            ->assertSee('https://www.youtube.com/embed/hh_taMnBVmI', false);
+
+        $this->get('/gallery')
+            ->assertStatus(200)
+            ->assertSee('https://www.youtube.com/embed/j8vnhJpYDs0', false);
+
+        $admin = User::where('email', 'admin@totexpo.com.ng')->first();
+
+        $this->actingAs($admin)->post('/admin/videos', [
+            'title' => 'Invalid Video',
+            'youtube_url' => 'https://example.com/not-youtube',
+        ])->assertSessionHasErrors('youtube_url');
+
+        $this->actingAs($admin)->post('/admin/videos', [
+            'title' => 'TOTEXPO 2027 Preview Clip',
+            'youtube_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+            'category' => 'Teaser',
+            'sort_order' => 5,
+        ])->assertRedirect('/admin/videos')->assertSessionHas('success');
+
+        $video = EventVideo::where('youtube_id', 'dQw4w9WgXcQ')->first();
+        $this->assertNotNull($video);
+
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee('TOTEXPO 2027 Preview Clip')
+            ->assertSee('https://www.youtube.com/embed/dQw4w9WgXcQ', false);
+
+        $this->actingAs($admin)->delete("/admin/videos/{$video->id}")
+            ->assertRedirect('/admin/videos')
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseMissing('event_videos', ['id' => $video->id]);
     }
 }

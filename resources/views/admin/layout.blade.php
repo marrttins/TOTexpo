@@ -420,6 +420,9 @@
             <a href="{{ route('admin.gallery.index') }}" class="nav-link {{ request()->routeIs('admin.gallery.*') ? 'active' : '' }}">
                 <i class="bi bi-images"></i><span>Event Gallery</span>
             </a>
+            <a href="{{ route('admin.videos.index') }}" class="nav-link {{ request()->routeIs('admin.videos.*') ? 'active' : '' }}">
+                <i class="bi bi-play-btn"></i><span>Event Videos</span>
+            </a>
             <a href="{{ route('admin.awards.index') }}" class="nav-link {{ request()->routeIs('admin.awards.*') ? 'active' : '' }}">
                 <i class="bi bi-trophy"></i><span>TOT Awards</span>
             </a>
